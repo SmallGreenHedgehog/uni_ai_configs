@@ -104,7 +104,7 @@ class ForkBranch(BaseModel):
     @classmethod
     def parse_branch(cls, data: Any) -> Any:
         parsed = data
-        is_mapping_entry = isinstance(data, dict) and "do" not in data and len(data) == 1
+        is_mapping_entry = isinstance(data, dict) and len(data) == 1
         if is_mapping_entry:
             name, body = next(iter(data.items()))
             if not isinstance(body, dict):
@@ -137,7 +137,7 @@ class PipelineStep(BaseModel):
     @classmethod
     def parse_step(cls, data: Any) -> Any:
         parsed = data
-        is_mapping_entry = isinstance(data, dict) and "task" not in data and len(data) == 1
+        is_mapping_entry = isinstance(data, dict) and len(data) == 1
         if is_mapping_entry:
             name, body = next(iter(data.items()))
             task = cls.__parse_task(name, body)
