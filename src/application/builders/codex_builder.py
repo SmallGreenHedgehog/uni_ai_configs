@@ -1,11 +1,13 @@
+from pathlib import Path
+
 from application.builders.base_config_builder import BaseConfigBuilder
-from entities import IgnoreEntry, Role, Rule
+from entities import IgnoreEntry, Pipeline, Role, Rule
 
 
 class CodexBuilder(BaseConfigBuilder):
     @property
     def _success_message(self) -> str:
-        message = "Built Codex config: AGENTS.md, .codex/config.toml, .codexignore"
+        message = "Built Codex config: AGENTS.md, .codex/config.toml, .codexignore, .codex/prompts/"
         return message
 
     def _build_roles(self, roles: list[Role]) -> None:
@@ -45,3 +47,20 @@ class CodexBuilder(BaseConfigBuilder):
     def _build_ignore(self, ignore_entries: list[IgnoreEntry]) -> None:
         content = "".join(f"{entry.pattern}\n" for entry in ignore_entries)
         (self._root_dir / ".codexignore").write_text(content, encoding="utf-8")
+
+    @property
+    def _pipelines_dir(self) -> Path:
+        pipelines_dir = self._root_dir / ".codex" / "prompts"
+        return pipelines_dir
+
+    @property
+    def _pipeline_preamble(self) -> str:
+        preamble = (
+            "Delegate each step to the agent with the same name from .codex/config.toml. "
+            "Follow the step order and transitions exactly as described below."
+        )
+        return preamble
+
+    def _pipeline_header(self, pipeline: Pipeline) -> str:
+        header = ""
+        return header

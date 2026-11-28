@@ -1,3 +1,5 @@
+from pathlib import Path
+
 from application.builders.base_config_builder import BaseConfigBuilder
 from entities import IgnoreEntry, Role, Rule
 from utils.filesystem.directories import replace_dir
@@ -7,7 +9,7 @@ from utils.yaml.values import quote_value_if_needed
 class ZooCodeBuilder(BaseConfigBuilder):
     @property
     def _success_message(self) -> str:
-        message = "Built Zoo Code config: .roomodes, .roo/rules/, .rooignore"
+        message = "Built Zoo Code config: .roomodes, .roo/rules/, .rooignore, .roo/commands/"
         return message
 
     def _build_roles(self, roles: list[Role]) -> None:
@@ -51,3 +53,16 @@ class ZooCodeBuilder(BaseConfigBuilder):
     def _build_ignore(self, ignore_entries: list[IgnoreEntry]) -> None:
         content = "".join(f"{entry.pattern}\n" for entry in ignore_entries)
         (self._root_dir / ".rooignore").write_text(content, encoding="utf-8")
+
+    @property
+    def _pipelines_dir(self) -> Path:
+        pipelines_dir = self._root_dir / ".roo" / "commands"
+        return pipelines_dir
+
+    @property
+    def _pipeline_preamble(self) -> str:
+        preamble = (
+            "Delegate each step to the mode with the same slug with the new_task tool. "
+            "Follow the step order and transitions exactly as described below."
+        )
+        return preamble

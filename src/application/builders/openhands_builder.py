@@ -1,7 +1,8 @@
 import json
+from pathlib import Path
 
 from application.builders.base_config_builder import BaseConfigBuilder
-from entities import IgnoreEntry, Role, Rule
+from entities import IgnoreEntry, Pipeline, Role, Rule
 from utils.filesystem.directories import replace_dir
 from utils.yaml.values import quote_value_if_needed
 
@@ -11,7 +12,7 @@ class OpenHandsBuilder(BaseConfigBuilder):
 
     @property
     def _success_message(self) -> str:
-        message = "Built OpenHands config: .openhands/agents/, AGENTS.md, .openhands/hooks.json"
+        message = "Built OpenHands config: .openhands/agents/, AGENTS.md, .openhands/hooks.json, .openhands/skills/"
         return message
 
     def _build_roles(self, roles: list[Role]) -> None:
@@ -80,3 +81,25 @@ class OpenHandsBuilder(BaseConfigBuilder):
         ]
         command = "".join(command_parts)
         return command
+
+    @property
+    def _pipelines_dir(self) -> Path:
+        pipelines_dir = self._root_dir / ".openhands" / "skills"
+        return pipelines_dir
+
+    @property
+    def _pipeline_preamble(self) -> str:
+        preamble = (
+            "Delegate each step to the named sub-agent with the task tool. "
+            "Follow the step order and transitions exactly as described below."
+        )
+        return preamble
+
+    def _pipeline_header(self, pipeline: Pipeline) -> str:
+        description = self._pipeline_description(pipeline)
+        entries = [
+            f"name: pipeline-{pipeline.name}",
+            f"description: {quote_value_if_needed(description)}",
+        ]
+        header = self._render_frontmatter(entries)
+        return header
