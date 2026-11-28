@@ -1,4 +1,4 @@
-from application.pipelines import PipelineMarkdownRenderer
+from application.pipelines import PipelineMarkdownRenderer, PipelineStepMarkdownRenderer
 from entities import Pipeline
 
 
@@ -46,53 +46,98 @@ def build_pipeline() -> Pipeline:
     return pipeline
 
 
-def test_render_body_includes_document_metadata() -> None:
-    body = PipelineMarkdownRenderer().render_body(build_pipeline())
-
-    assert "## Pipeline: feature" in body
-    assert "- dsl: 1.0.0" in body
-    assert "- summary: Feature pipeline" in body
-
-
-def test_render_body_includes_call_agent_and_prompt() -> None:
-    body = PipelineMarkdownRenderer().render_body(build_pipeline())
-
-    assert "- Type: call" in body
-    assert "- Agent: acceptance-qa-analyst" in body
-    assert "- Prompt: Analyze requirements" in body
+def render_document(entries: list[str] | None = None) -> str:
+    content = PipelineMarkdownRenderer().render(
+        build_pipeline(),
+        entries if entries is not None else ["description: Feature pipeline"],
+        "Delegate each step to the matching sub-agent.",
+    )
+    return content
 
 
-def test_render_body_includes_switch_conditions() -> None:
-    body = PipelineMarkdownRenderer().render_body(build_pipeline())
+def test_renders_frontmatter_when_entries_given() -> None:
+    content = render_document(["name: pipeline-feature", "description: Feature pipeline"])
 
-    assert "- When needs_info: then ask_user" in body
-    assert "- Default: implement" in body
-
-
-def test_render_body_includes_loop_back_transition() -> None:
-    body = PipelineMarkdownRenderer().render_body(build_pipeline())
-
-    assert "#### Step 3: ask_user" in body
-    assert "- Then: analyze" in body
+    assert content.startswith("---\n")
+    assert "name: pipeline-feature" in content
+    assert "\n---\n\n" in content
 
 
-def test_render_body_includes_listen_stop_instruction() -> None:
-    body = PipelineMarkdownRenderer().render_body(build_pipeline())
+def test_omits_frontmatter_when_entries_empty() -> None:
+    content = render_document([])
 
-    assert "- Type: listen" in body
-    assert "- Wait for one message of type: human.reply" in body
-
-
-def test_render_body_includes_all_fork_branches() -> None:
-    body = PipelineMarkdownRenderer().render_body(build_pipeline())
-
-    assert "- Type: fork" in body
-    assert "- Branch: tests" in body
-    assert "- Branch: quality" in body
+    assert not content.startswith("---")
+    assert content.startswith("Delegate each step to the matching sub-agent.")
 
 
-def test_render_body_includes_nested_branch_steps() -> None:
-    body = PipelineMarkdownRenderer().render_body(build_pipeline())
+def test_places_delegation_instruction_before_body() -> None:
+    content = render_document()
 
-    assert "##### Step 4.1.1: run_tests" in body
-    assert "##### Step 4.2.1: run_quality" in body
+    instruction_index = content.index("Delegate each step to the matching sub-agent.")
+    heading_index = content.index("## Pipeline: feature")
+    assert instruction_index < heading_index
+
+
+def test_renders_document_metadata() -> None:
+    content = render_document()
+
+    assert "## Pipeline: feature" in content
+    assert "- dsl: 1.0.0" in content
+    assert "- summary: Feature pipeline" in content
+    assert "### Execution rules" in content
+    assert "### Steps" in content
+    assert content.endswith("\n")
+    assert not content.endswith("\n\n")
+
+
+def test_renders_call_agent_and_prompt() -> None:
+    content = render_document()
+
+    assert "- Type: call" in content
+    assert "- Agent: acceptance-qa-analyst" in content
+    assert "- Prompt: Analyze requirements" in content
+
+
+def test_renders_switch_conditions() -> None:
+    content = render_document()
+
+    assert "- When needs_info: then ask_user" in content
+    assert "- Default: implement" in content
+
+
+def test_renders_loop_back_transition() -> None:
+    content = render_document()
+
+    assert "#### Step 3: ask_user" in content
+    assert "- Then: analyze" in content
+
+
+def test_renders_listen_stop_instruction() -> None:
+    content = render_document()
+
+    assert "- Type: listen" in content
+    assert "- Wait for one message of type: human.reply" in content
+
+
+def test_renders_all_fork_branches() -> None:
+    content = render_document()
+
+    assert "- Type: fork" in content
+    assert "- Branch: tests" in content
+    assert "- Branch: quality" in content
+
+
+def test_renders_nested_branch_steps() -> None:
+    content = render_document()
+
+    assert "##### Step 4.1.1: run_tests" in content
+    assert "##### Step 4.2.1: run_quality" in content
+
+
+def test_step_renderer_numbers_steps() -> None:
+    lines = PipelineStepMarkdownRenderer().render(build_pipeline().do, prefix="", level=4)
+    content = "\n".join(lines)
+
+    assert "#### Step 1: analyze" in content
+    assert "#### Step 2: decide" in content
+    assert "- Type: fork" in content

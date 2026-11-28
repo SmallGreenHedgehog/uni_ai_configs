@@ -54,9 +54,9 @@ class ClaudeAgentBuilder(BaseConfigBuilder):
         return pipelines_dir
 
     @property
-    def _pipeline_preamble(self) -> str:
-        preamble = (
+    def _pipeline_delegation_instruction(self) -> str:
+        instruction = (
             "Delegate each step to the matching sub-agent with the Task tool. "
             "When a step is a fork, start all of its branches in a single batch."
         )
-        return preamble
+        return instruction

@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from application.config_sources import TemplateSources
+from application.config_repositories import TemplateRepositories
 from application.initializers import ConfigInitializer
 from infrastructure.repositories import (
     PackageIgnoreTemplateRepository,
@@ -22,19 +22,19 @@ EXPECTED_RELATIVE_PATHS = [
 ]
 
 
-def create_sources() -> TemplateSources:
-    sources = TemplateSources(
+def create_repositories() -> TemplateRepositories:
+    repositories = TemplateRepositories(
         roles=PackageRolesTemplateRepository(),
         rules=PackageRulesTemplateRepository(),
         ignore=PackageIgnoreTemplateRepository(),
         pipelines=PackagePipelinesTemplateRepository(),
     )
-    return sources
+    return repositories
 
 
 def test_creates_all_template_files(tmp_path: Path) -> None:
     agents_dir = tmp_path / "config" / "agents"
-    initializer = ConfigInitializer(agents_dir=agents_dir, sources=create_sources())
+    initializer = ConfigInitializer(agents_dir=agents_dir, repositories=create_repositories())
 
     created_files, skipped_files = initializer.initialize()
 
@@ -48,7 +48,7 @@ def test_skips_existing_files(tmp_path: Path) -> None:
     agents_dir.mkdir(parents=True)
     existing = agents_dir / "roles.yaml"
     existing.write_text("roles: []\n", encoding="utf-8")
-    initializer = ConfigInitializer(agents_dir=agents_dir, sources=create_sources())
+    initializer = ConfigInitializer(agents_dir=agents_dir, repositories=create_repositories())
 
     created_files, skipped_files = initializer.initialize()
 
@@ -59,7 +59,7 @@ def test_skips_existing_files(tmp_path: Path) -> None:
 
 def test_second_run_creates_nothing(tmp_path: Path) -> None:
     agents_dir = tmp_path / "config" / "agents"
-    initializer = ConfigInitializer(agents_dir=agents_dir, sources=create_sources())
+    initializer = ConfigInitializer(agents_dir=agents_dir, repositories=create_repositories())
     initializer.initialize()
 
     created_files, skipped_files = initializer.initialize()

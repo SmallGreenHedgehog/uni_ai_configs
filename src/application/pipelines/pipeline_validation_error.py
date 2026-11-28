@@ -1,0 +1,2 @@
+class PipelineValidationError(Exception):
+    pass

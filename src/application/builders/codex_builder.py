@@ -54,13 +54,13 @@ class CodexBuilder(BaseConfigBuilder):
         return pipelines_dir
 
     @property
-    def _pipeline_preamble(self) -> str:
-        preamble = (
+    def _pipeline_delegation_instruction(self) -> str:
+        instruction = (
             "Delegate each step to the agent with the same name from .codex/config.toml. "
             "Follow the step order and transitions exactly as described below."
         )
-        return preamble
+        return instruction
 
-    def _pipeline_header(self, pipeline: Pipeline) -> str:
-        header = ""
-        return header
+    def _pipeline_frontmatter_entries(self, pipeline: Pipeline) -> list[str]:
+        entries: list[str] = []
+        return entries

@@ -60,9 +60,9 @@ class ZooCodeBuilder(BaseConfigBuilder):
         return pipelines_dir
 
     @property
-    def _pipeline_preamble(self) -> str:
-        preamble = (
+    def _pipeline_delegation_instruction(self) -> str:
+        instruction = (
             "Delegate each step to the mode with the same slug with the new_task tool. "
             "Follow the step order and transitions exactly as described below."
         )
-        return preamble
+        return instruction

@@ -3,9 +3,9 @@ from pathlib import Path
 import pytest
 
 from application.builders import ClaudeAgentBuilder, CodexBuilder, OpenHandsBuilder, ZooCodeBuilder
-from application.config_sources import ConfigSources, TemplateSources
+from application.config_repositories import ConfigRepositories, TemplateRepositories
 from application.initializers import ConfigInitializer
-from application.pipelines import PipelineValidationError, PipelineValidator
+from application.pipelines import PipelineValidationError
 from infrastructure.repositories import (
     MarkdownRulesRepository,
     PackageIgnoreTemplateRepository,
@@ -27,24 +27,25 @@ BUILDERS = [
 ]
 
 
-def create_config_sources(agents_dir: Path) -> ConfigSources:
-    sources = ConfigSources(
-        roles=YamlRolesRepository(agents_dir),
+def create_repositories(agents_dir: Path) -> ConfigRepositories:
+    roles_repository = YamlRolesRepository(agents_dir)
+    repositories = ConfigRepositories(
+        roles=roles_repository,
         rules=MarkdownRulesRepository(agents_dir),
         ignore=TextIgnoreRepository(agents_dir),
-        pipelines=YamlPipelinesRepository(agents_dir),
+        pipelines=YamlPipelinesRepository(agents_dir, roles_repository),
     )
-    return sources
+    return repositories
 
 
-def create_template_sources() -> TemplateSources:
-    sources = TemplateSources(
+def create_template_repositories() -> TemplateRepositories:
+    repositories = TemplateRepositories(
         roles=PackageRolesTemplateRepository(),
         rules=PackageRulesTemplateRepository(),
         ignore=PackageIgnoreTemplateRepository(),
         pipelines=PackagePipelinesTemplateRepository(),
     )
-    return sources
+    return repositories
 
 
 @pytest.mark.parametrize(("builder_class", "output_dir", "has_frontmatter"), BUILDERS)
@@ -52,11 +53,10 @@ def test_builds_scaffolded_pipelines_for_every_builder(
     tmp_path: Path, builder_class: type, output_dir: str, has_frontmatter: bool
 ) -> None:
     agents_dir = tmp_path / "config" / "agents"
-    ConfigInitializer(agents_dir=agents_dir, sources=create_template_sources()).initialize()
+    ConfigInitializer(agents_dir=agents_dir, repositories=create_template_repositories()).initialize()
     builder = builder_class(
         root_dir=tmp_path,
-        sources=create_config_sources(agents_dir),
-        pipeline_validator=PipelineValidator(),
+        repositories=create_repositories(agents_dir),
     )
 
     builder.build()
@@ -80,8 +80,7 @@ def test_builds_pipelines_from_repository_templates(
     templates_dir = REPOSITORY_ROOT / "src" / "templates"
     builder = builder_class(
         root_dir=tmp_path,
-        sources=create_config_sources(templates_dir),
-        pipeline_validator=PipelineValidator(),
+        repositories=create_repositories(templates_dir),
     )
 
     builder.build()
@@ -94,7 +93,7 @@ def test_builds_pipelines_from_repository_templates(
 
 def test_rejects_pipeline_with_unknown_agent(tmp_path: Path) -> None:
     agents_dir = tmp_path / "config" / "agents"
-    ConfigInitializer(agents_dir=agents_dir, sources=create_template_sources()).initialize()
+    ConfigInitializer(agents_dir=agents_dir, repositories=create_template_repositories()).initialize()
     broken_pipeline = """
 document:
   dsl: "1.0.0"
@@ -112,8 +111,7 @@ do:
     (agents_dir / "pipelines" / "broken.yaml").write_text(broken_pipeline, encoding="utf-8")
     builder = ZooCodeBuilder(
         root_dir=tmp_path,
-        sources=create_config_sources(agents_dir),
-        pipeline_validator=PipelineValidator(),
+        repositories=create_repositories(agents_dir),
     )
 
     with pytest.raises(PipelineValidationError, match="unknown agent 'ghost-agent'"):
