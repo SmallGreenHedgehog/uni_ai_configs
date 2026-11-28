@@ -1,16 +1,28 @@
 from __future__ import annotations
 
+import re
 from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 
 class PipelineDocument(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
     dsl: str = Field(min_length=1)
     namespace: str = Field(min_length=1)
     name: str = Field(min_length=1)
     version: str = Field(min_length=1)
     summary: str = Field(min_length=1)
+
+    @field_validator("name")
+    @classmethod
+    def validate_name(cls, value: str) -> str:
+        allowed_pattern = re.compile(r"^[a-z0-9][a-z0-9_-]*$")
+        if not allowed_pattern.fullmatch(value):
+            raise ValueError(f"Pipeline name '{value}' must match pattern '^[a-z0-9][a-z0-9_-]*$'")
+        validated = value
+        return validated
 
     @field_validator("dsl")
     @classmethod
@@ -23,12 +35,14 @@ class PipelineDocument(BaseModel):
 
 
 class CallWith(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
     agent: str = Field(min_length=1)
     prompt: str | None = None
 
 
 class CallTask(BaseModel):
-    model_config = ConfigDict(populate_by_name=True)
+    model_config = ConfigDict(populate_by_name=True, extra="forbid")
 
     call: Literal["agent"]
     with_: CallWith = Field(alias="with")
@@ -36,39 +50,53 @@ class CallTask(BaseModel):
 
 
 class SwitchCase(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
     when: str = Field(min_length=1)
     then: str = Field(min_length=1)
 
 
 class SwitchTask(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
     switch: list[SwitchCase] = Field(min_length=1)
     default: str = Field(min_length=1)
 
 
 class ListenWith(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
     type: str = Field(default="human.reply", min_length=1)
 
 
 class ListenOne(BaseModel):
-    model_config = ConfigDict(populate_by_name=True)
+    model_config = ConfigDict(populate_by_name=True, extra="forbid")
 
     with_: ListenWith = Field(alias="with")
 
 
 class ListenTo(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
     one: ListenOne
 
 
 class ListenSpec(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
     to: ListenTo
 
 
 class ListenTask(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
     listen: ListenSpec
     then: str = Field(default="exit", min_length=1)
 
 
 class ForkBranch(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
     name: str = Field(min_length=1)
     do: list[PipelineStep] = Field(min_length=1)
 
@@ -79,21 +107,29 @@ class ForkBranch(BaseModel):
         is_mapping_entry = isinstance(data, dict) and "do" not in data and len(data) == 1
         if is_mapping_entry:
             name, body = next(iter(data.items()))
+            if not isinstance(body, dict):
+                raise ValueError(f"Fork branch '{name}' must be a mapping with a 'do' list")
             parsed = {"name": name, **body}
         return parsed
 
 
 class ForkDefinition(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
     compete: bool = False
     branches: list[ForkBranch] = Field(min_length=1)
 
 
 class ForkTask(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
     fork: ForkDefinition
     then: str = Field(default="exit", min_length=1)
 
 
 class PipelineStep(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
     name: str = Field(min_length=1)
     task: CallTask | SwitchTask | ListenTask | ForkTask
 
@@ -104,12 +140,21 @@ class PipelineStep(BaseModel):
         is_mapping_entry = isinstance(data, dict) and "task" not in data and len(data) == 1
         if is_mapping_entry:
             name, body = next(iter(data.items()))
-            construct_keys = ("call", "switch", "listen", "fork")
-            has_construct = isinstance(body, dict) and any(key in body for key in construct_keys)
-            if not has_construct:
-                raise ValueError(f"Unknown pipeline step construct, expected one of: {', '.join(construct_keys)}")
-            parsed = {"name": name, "task": body}
+            task = cls.__parse_task(name, body)
+            parsed = {"name": name, "task": task}
         return parsed
+
+    @classmethod
+    def __parse_task(cls, name: str, body: Any) -> BaseModel:
+        construct_tasks = {"call": CallTask, "switch": SwitchTask, "listen": ListenTask, "fork": ForkTask}
+        constructs = [construct for construct in construct_tasks if isinstance(body, dict) and construct in body]
+        if len(constructs) > 1:
+            raise ValueError(f"Pipeline step '{name}' has conflicting constructs: {', '.join(constructs)}")
+        if not constructs:
+            raise ValueError(f"Unknown pipeline step construct, expected one of: {', '.join(construct_tasks)}")
+        task_class = construct_tasks[constructs[0]]
+        task = task_class.model_validate(body)
+        return task
 
     @property
     def agent_slug(self) -> str | None:
@@ -119,6 +164,8 @@ class PipelineStep(BaseModel):
 
 
 class Pipeline(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
     document: PipelineDocument
     do: list[PipelineStep] = Field(min_length=1)
 
