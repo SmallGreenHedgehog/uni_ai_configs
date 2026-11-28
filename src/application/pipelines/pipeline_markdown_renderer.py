@@ -5,6 +5,9 @@ from entities import Pipeline
 
 
 class PipelineMarkdownRenderer:
+    def __init__(self, agent_names: dict[str, str] | None = None) -> None:
+        self.__agent_names = agent_names or {}
+
     def render(
         self,
         pipeline: Pipeline,
@@ -30,7 +33,7 @@ class PipelineMarkdownRenderer:
         lines.extend(self.__render_rules())
         lines.append("### Steps")
         lines.append("")
-        step_renderer = PipelineStepMarkdownRenderer()
+        step_renderer = PipelineStepMarkdownRenderer(self.__agent_names)
         lines.extend(step_renderer.render(pipeline.do, prefix="", level=4))
         body = "\n".join(lines).rstrip()
         return body
@@ -38,13 +41,14 @@ class PipelineMarkdownRenderer:
     @staticmethod
     def __render_heading(pipeline: Pipeline) -> list[str]:
         document = pipeline.document
+        summary = " ".join(document.summary.split())
         lines = [
             f"## Pipeline: {document.name}",
             "",
             f"- dsl: {document.dsl}",
             f"- namespace: {document.namespace}",
             f"- version: {document.version}",
-            f"- summary: {document.summary}",
+            f"- summary: {summary}",
             "",
         ]
         return lines
@@ -58,8 +62,15 @@ class PipelineMarkdownRenderer:
             "2. call: delegate the step to the named sub-agent, then continue with the then target.",
             "3. switch: evaluate the cases top-down and follow the matching then target; use default when none match.",
             "4. listen: stop the pipeline, wait for one message of the given type, then continue with the then target.",
-            "5. fork: run every branch in parallel in an isolated context, then continue with the then target.",
-            "6. exit: finish the pipeline or the current branch.",
+            (
+                "5. fork (parallel): run every branch in an isolated context and wait for all branches, "
+                "then continue with the then target."
+            ),
+            (
+                "6. fork (compete): run every branch in an isolated context, take the first finished branch "
+                "and stop the others, then continue with the then target."
+            ),
+            "7. exit: finish the pipeline or the current branch.",
             "",
         ]
         return lines

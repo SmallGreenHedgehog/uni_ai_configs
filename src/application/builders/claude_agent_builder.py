@@ -15,15 +15,16 @@ class ClaudeAgentBuilder(BaseConfigBuilder):
     def _build_roles(self, roles: list[Role]) -> None:
         agents_dir = self._root_dir / ".claude" / "agents"
         replace_dir(agents_dir)
-        for index, role in enumerate(roles, start=1):
-            agent_name = self.__build_agent_name(role, index)
+        agent_names = self._pipeline_agent_names(roles)
+        for role in roles:
+            agent_name = agent_names[role.slug]
             content = self.__render_agent(role, agent_name)
             (agents_dir / f"{agent_name}.md").write_text(content, encoding="utf-8")
 
     @staticmethod
-    def __build_agent_name(role: Role, index: int) -> str:
-        agent_name = f"{index:02d}-{role.slug}"
-        return agent_name
+    def _pipeline_agent_names(roles: list[Role]) -> dict[str, str]:
+        agent_names = {role.slug: f"{index:02d}-{role.slug}" for index, role in enumerate(roles, start=1)}
+        return agent_names
 
     @staticmethod
     def __render_agent(role: Role, agent_name: str) -> str:
@@ -56,7 +57,8 @@ class ClaudeAgentBuilder(BaseConfigBuilder):
     @property
     def _pipeline_delegation_instruction(self) -> str:
         instruction = (
-            "Delegate each step to the matching sub-agent with the Task tool. "
-            "When a step is a fork, start all of its branches in a single batch."
+            "Delegate each call step to the matching sub-agent with the Task tool, "
+            "using the agent name exactly as shown in the Agent field. "
+            "When a step is a fork, start all of its branches together and follow its Mode and Selection lines."
         )
         return instruction

@@ -56,8 +56,8 @@ class CodexBuilder(BaseConfigBuilder):
     @property
     def _pipeline_delegation_instruction(self) -> str:
         instruction = (
-            "Delegate each step to the agent with the same name from .codex/config.toml. "
-            "Follow the step order and transitions exactly as described below."
+            "Delegate each call step to the agent whose name matches the step's Agent field in "
+            ".codex/config.toml. Follow the step order and transitions exactly as described below."
         )
         return instruction
 

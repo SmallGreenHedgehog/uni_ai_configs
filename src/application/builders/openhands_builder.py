@@ -90,12 +90,14 @@ class OpenHandsBuilder(BaseConfigBuilder):
     @property
     def _pipeline_delegation_instruction(self) -> str:
         instruction = (
-            "Delegate each step to the named sub-agent with the task tool. "
+            "Delegate each call step to the named sub-agent with the task tool, "
+            "using the agent name exactly as shown in the Agent field. "
             "Follow the step order and transitions exactly as described below."
         )
         return instruction
 
     def _pipeline_frontmatter_entries(self, pipeline: Pipeline) -> list[str]:
         description_entries = super()._pipeline_frontmatter_entries(pipeline)
-        entries = [f"name: pipeline-{pipeline.name}", *description_entries]
+        name_entry = f"name: {quote_value_if_needed(f'pipeline-{pipeline.name}')}"
+        entries = [name_entry, *description_entries]
         return entries
