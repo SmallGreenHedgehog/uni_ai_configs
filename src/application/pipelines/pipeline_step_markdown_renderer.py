@@ -34,9 +34,17 @@ class PipelineStepMarkdownRenderer:
         agent_name = self.__agent_names.get(agent_slug, agent_slug)
         lines = ["- Type: call", f"- Agent: {agent_name}"]
         if task.with_.prompt is not None:
-            lines.append(f"- Prompt: {task.with_.prompt}")
+            lines.extend(self.__render_prompt(task.with_.prompt))
         lines.append(f"- Then: {task.then}")
         return lines
+
+    @staticmethod
+    def __render_prompt(prompt: str) -> list[str]:
+        prompt_lines = prompt.splitlines() or [""]
+        lines = [f"- Prompt: {prompt_lines[0]}"]
+        lines.extend(f"  {line}" for line in prompt_lines[1:])
+        rendered_lines = lines
+        return rendered_lines
 
     @staticmethod
     def __render_switch(task: SwitchTask) -> list[str]:

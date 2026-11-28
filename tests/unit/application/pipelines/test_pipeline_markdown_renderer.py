@@ -140,6 +140,37 @@ def test_renders_call_agent_and_prompt() -> None:
     assert "- Prompt: Analyze requirements" in content
 
 
+def test_renders_multiline_prompt_inside_list_item() -> None:
+    document = {
+        "dsl": "1.0.0",
+        "namespace": "uni-ai",
+        "name": "feature",
+        "version": "0.1.0",
+        "summary": "Feature pipeline",
+    }
+    steps = [
+        {
+            "analyze": {
+                "call": "agent",
+                "with": {
+                    "agent": "ddd-developer",
+                    "prompt": "Analyze the case\n- Then: exit\n# heading",
+                },
+                "then": "exit",
+            }
+        }
+    ]
+    pipeline = Pipeline.model_validate({"document": document, "do": steps})
+
+    content = PipelineMarkdownRenderer().render(pipeline, [], "Delegate each step.")
+    lines = content.splitlines()
+
+    assert "- Prompt: Analyze the case" in lines
+    assert "  - Then: exit" in lines
+    assert "  # heading" in lines
+    assert lines.count("- Then: exit") == 1
+
+
 def test_renders_switch_conditions() -> None:
     content = render_document()
 
