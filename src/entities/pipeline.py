@@ -111,15 +111,139 @@ class PipelineStep(BaseModel):
             parsed = {"name": name, "task": body}
         return parsed
 
+    @property
+    def agent_slug(self) -> str | None:
+        task = self.task
+        agent_slug = task.with_.agent if isinstance(task, CallTask) else None
+        return agent_slug
+
 
 class Pipeline(BaseModel):
     document: PipelineDocument
     do: list[PipelineStep] = Field(min_length=1)
 
+    @model_validator(mode="after")
+    def validate_graph(self) -> Pipeline:
+        pending_scopes = [self.do]
+        while pending_scopes:
+            steps = pending_scopes.pop()
+            self.__validate_scope(steps)
+            pending_scopes.extend(self.__nested_scopes(steps))
+        validated = self
+        return validated
+
+    def __validate_scope(self, steps: list[PipelineStep]) -> None:
+        steps_by_name = self.__index_steps(steps)
+        self.__validate_targets(steps, steps_by_name)
+        self.__validate_cycles(steps_by_name)
+
+    def __index_steps(self, steps: list[PipelineStep]) -> dict[str, PipelineStep]:
+        steps_by_name: dict[str, PipelineStep] = {}
+        for step in steps:
+            if step.name in steps_by_name:
+                raise ValueError(f"Pipeline '{self.name}': step '{step.name}': duplicate step name")
+            steps_by_name[step.name] = step
+        return steps_by_name
+
+    def __validate_targets(self, steps: list[PipelineStep], steps_by_name: dict[str, PipelineStep]) -> None:
+        for step in steps:
+            for target in PipelineGraph.targets(step):
+                is_known = target == "exit" or target in steps_by_name
+                if not is_known:
+                    raise ValueError(
+                        f"Pipeline '{self.name}': step '{step.name}': unknown transition target '{target}'"
+                    )
+
+    def __validate_cycles(self, steps_by_name: dict[str, PipelineStep]) -> None:
+        graph = PipelineGraph(steps_by_name)
+        for cycle in graph.cycles():
+            if not PipelineGraph.has_switch_exit(cycle, steps_by_name):
+                cycle_entry = min(cycle)
+                raise ValueError(
+                    f"Pipeline '{self.name}': step '{cycle_entry}': cycle has no switch that leaves the loop"
+                )
+
+    @staticmethod
+    def __nested_scopes(steps: list[PipelineStep]) -> list[list[PipelineStep]]:
+        scopes: list[list[PipelineStep]] = []
+        for step in steps:
+            scopes.extend(PipelineGraph.branch_scopes(step))
+        return scopes
+
     @property
     def name(self) -> str:
         pipeline_name = self.document.name
         return pipeline_name
+
+    def all_steps(self) -> list[PipelineStep]:
+        steps: list[PipelineStep] = []
+        pending_scopes = [self.do]
+        while pending_scopes:
+            scope = pending_scopes.pop()
+            steps.extend(scope)
+            for step in scope:
+                pending_scopes.extend(PipelineGraph.branch_scopes(step))
+        return steps
+
+
+class PipelineGraph:
+    def __init__(self, steps_by_name: dict[str, PipelineStep]) -> None:
+        self.__steps_by_name = steps_by_name
+
+    def cycles(self) -> list[set[str]]:
+        names = list(self.__steps_by_name)
+        adjacency: dict[str, list[str]] = {}
+        for name, step in self.__steps_by_name.items():
+            adjacency[name] = [target for target in PipelineGraph.targets(step) if target in self.__steps_by_name]
+        reachable: dict[str, set[str]] = {}
+        for name in names:
+            visited: set[str] = set()
+            pending = list(adjacency[name])
+            while pending:
+                current = pending.pop()
+                if current not in visited:
+                    visited.add(current)
+                    pending.extend(adjacency[current])
+            reachable[name] = visited
+        scopes: dict[str, set[str]] = {}
+        for name in names:
+            reached = reachable[name]
+            if name in reached:
+                scope = {other for other in reached if name in reachable[other]}
+                scope.add(name)
+                scope_key = min(scope)
+                scopes.setdefault(scope_key, scope)
+        cycle_scopes = list(scopes.values())
+        return cycle_scopes
+
+    @staticmethod
+    def targets(step: PipelineStep) -> list[str]:
+        task = step.task
+        if isinstance(task, SwitchTask):
+            targets = [case.then for case in task.switch]
+            targets.append(task.default)
+        else:
+            targets = [task.then]
+        return targets
+
+    @staticmethod
+    def has_switch_exit(cycle: set[str], steps_by_name: dict[str, PipelineStep]) -> bool:
+        has_exit = False
+        for name in cycle:
+            step = steps_by_name[name]
+            if isinstance(step.task, SwitchTask):
+                leaving = [target for target in PipelineGraph.targets(step) if target == "exit" or target not in cycle]
+                if leaving:
+                    has_exit = True
+                    break
+        return has_exit
+
+    @staticmethod
+    def branch_scopes(step: PipelineStep) -> list[list[PipelineStep]]:
+        scopes = []
+        if isinstance(step.task, ForkTask):
+            scopes = [branch.do for branch in step.task.fork.branches]
+        return scopes
 
 
 ForkBranch.model_rebuild()

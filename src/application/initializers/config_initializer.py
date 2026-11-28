@@ -1,13 +1,13 @@
 from pathlib import Path
 
-from application.config_sources import TemplateSources
+from application.config_repositories import TemplateRepositories
 from entities import AgentConfigTemplate
 
 
 class ConfigInitializer:
-    def __init__(self, agents_dir: Path, sources: TemplateSources) -> None:
+    def __init__(self, agents_dir: Path, repositories: TemplateRepositories) -> None:
         self.__agents_dir = agents_dir
-        self.__sources = sources
+        self.__repositories = repositories
 
     def initialize(self) -> tuple[list[Path], list[Path]]:
         templates = self.__collect_templates()
@@ -24,10 +24,10 @@ class ConfigInitializer:
 
     def __collect_templates(self) -> list[AgentConfigTemplate]:
         templates = []
-        templates.extend(self.__sources.roles.get_role_templates())
-        templates.extend(self.__sources.rules.get_rule_templates())
-        templates.extend(self.__sources.ignore.get_ignore_templates())
-        templates.extend(self.__sources.pipelines.get_pipeline_templates())
+        templates.extend(self.__repositories.roles.get_role_templates())
+        templates.extend(self.__repositories.rules.get_rule_templates())
+        templates.extend(self.__repositories.ignore.get_ignore_templates())
+        templates.extend(self.__repositories.pipelines.get_pipeline_templates())
         return templates
 
     @staticmethod

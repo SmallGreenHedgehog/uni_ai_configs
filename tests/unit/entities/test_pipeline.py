@@ -22,6 +22,16 @@ def build_document() -> dict:
     return document
 
 
+def build_pipeline(steps: list[dict]) -> Pipeline:
+    pipeline = Pipeline.model_validate({"document": build_document(), "do": steps})
+    return pipeline
+
+
+def call_step(name: str, then: str = "exit", agent: str = "ddd-developer") -> dict:
+    step = {name: {"call": "agent", "with": {"agent": agent}, "then": then}}
+    return step
+
+
 def test_parses_call_task() -> None:
     pipeline = Pipeline.model_validate(
         {
@@ -55,7 +65,8 @@ def test_parses_switch_task() -> None:
                         "switch": [{"when": "needs_info", "then": "ask_user"}],
                         "default": "exit",
                     }
-                }
+                },
+                {"ask_user": {"call": "agent", "with": {"agent": "ddd-developer"}, "then": "exit"}},
             ],
         }
     )
@@ -170,3 +181,75 @@ def test_exposes_pipeline_name() -> None:
     )
 
     assert pipeline.name == "feature"
+
+
+def test_rejects_duplicate_step_names() -> None:
+    with pytest.raises(ValidationError, match=r"step 'analyze': duplicate step name"):
+        build_pipeline([call_step("analyze"), call_step("analyze")])
+
+
+def test_rejects_unknown_transition_target() -> None:
+    expected = "Pipeline 'feature': step 'analyze': unknown transition target 'missing'"
+
+    with pytest.raises(ValidationError, match=expected):
+        build_pipeline([call_step("analyze", then="missing")])
+
+
+def test_rejects_infinite_loop_without_exit_switch() -> None:
+    with pytest.raises(ValidationError, match="cycle has no switch that leaves the loop"):
+        build_pipeline(
+            [
+                call_step("first", then="second"),
+                call_step("second", then="first"),
+            ]
+        )
+
+
+def test_accepts_cycle_with_exit_switch() -> None:
+    pipeline = build_pipeline(
+        [
+            call_step("first", then="decide"),
+            {
+                "decide": {
+                    "switch": [{"when": "repeat", "then": "first"}],
+                    "default": "exit",
+                }
+            },
+        ]
+    )
+
+    assert [step.name for step in pipeline.do] == ["first", "decide"]
+
+
+def test_validates_fork_branch_scope() -> None:
+    with pytest.raises(ValidationError, match=r"step 'run_tests': unknown transition target 'missing'"):
+        build_pipeline(
+            [
+                {
+                    "checks": {
+                        "fork": {
+                            "branches": [
+                                {"tests": {"do": [call_step("run_tests", then="missing")]}},
+                            ]
+                        },
+                    }
+                }
+            ]
+        )
+
+
+def test_rejects_duplicate_names_inside_fork_branch() -> None:
+    with pytest.raises(ValidationError, match=r"step 'run': duplicate step name"):
+        build_pipeline(
+            [
+                {
+                    "checks": {
+                        "fork": {
+                            "branches": [
+                                {"tests": {"do": [call_step("run"), call_step("run")]}},
+                            ]
+                        },
+                    }
+                }
+            ]
+        )

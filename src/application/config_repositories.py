@@ -13,7 +13,7 @@ from application.interfaces.repositories import (
 
 
 @dataclass(frozen=True)
-class ConfigSources:
+class ConfigRepositories:
     roles: RolesRepository
     rules: RulesRepository
     ignore: IgnoreRepository
@@ -21,7 +21,7 @@ class ConfigSources:
 
 
 @dataclass(frozen=True)
-class TemplateSources:
+class TemplateRepositories:
     roles: RolesTemplateRepository
     rules: RulesTemplateRepository
     ignore: IgnoreTemplateRepository

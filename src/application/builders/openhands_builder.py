@@ -88,18 +88,14 @@ class OpenHandsBuilder(BaseConfigBuilder):
         return pipelines_dir
 
     @property
-    def _pipeline_preamble(self) -> str:
-        preamble = (
+    def _pipeline_delegation_instruction(self) -> str:
+        instruction = (
             "Delegate each step to the named sub-agent with the task tool. "
             "Follow the step order and transitions exactly as described below."
         )
-        return preamble
+        return instruction
 
-    def _pipeline_header(self, pipeline: Pipeline) -> str:
-        description = self._pipeline_description(pipeline)
-        entries = [
-            f"name: pipeline-{pipeline.name}",
-            f"description: {quote_value_if_needed(description)}",
-        ]
-        header = self._render_frontmatter(entries)
-        return header
+    def _pipeline_frontmatter_entries(self, pipeline: Pipeline) -> list[str]:
+        description_entries = super()._pipeline_frontmatter_entries(pipeline)
+        entries = [f"name: pipeline-{pipeline.name}", *description_entries]
+        return entries
