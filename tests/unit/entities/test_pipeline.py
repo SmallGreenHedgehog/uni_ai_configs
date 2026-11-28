@@ -154,6 +154,36 @@ def test_then_defaults_to_exit() -> None:
     assert fork_step.task.then == "exit"
 
 
+def test_parses_step_named_task() -> None:
+    pipeline = build_pipeline([{"task": {"call": "agent", "with": {"agent": "ddd-developer"}, "then": "exit"}}])
+
+    step = pipeline.do[0]
+    assert step.name == "task"
+    assert isinstance(step.task, CallTask)
+    assert step.task.with_.agent == "ddd-developer"
+
+
+def test_parses_fork_branch_named_do() -> None:
+    pipeline = build_pipeline(
+        [
+            {
+                "checks": {
+                    "fork": {
+                        "branches": [
+                            {"do": {"do": [{"run": {"call": "agent", "with": {"agent": "ddd-developer"}}}]}}
+                        ]
+                    },
+                    "then": "exit",
+                }
+            }
+        ]
+    )
+
+    branch = pipeline.do[0].task.fork.branches[0]
+    assert branch.name == "do"
+    assert branch.do[0].name == "run"
+
+
 def test_rejects_unknown_construct() -> None:
     with pytest.raises(ValidationError, match="Unknown pipeline step construct"):
         Pipeline.model_validate({"document": build_document(), "do": [{"broken": {"unknown": "value"}}]})
