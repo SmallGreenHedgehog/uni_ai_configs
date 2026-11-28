@@ -33,7 +33,7 @@ init-uni-ai = "cli.commands.init:main"
 package-dir = {"" = "src"}
 
 [tool.setuptools.package-data]
-templates = ["*.yaml", "rules/*.md", "ignore"]
+templates = ["*.yaml", "rules/*.md", "ignore", "pipelines/*.yaml"]
 
 [tool.setuptools.packages.find]
 where = ["src"]

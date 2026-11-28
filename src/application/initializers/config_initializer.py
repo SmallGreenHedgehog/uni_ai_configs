@@ -1,25 +1,13 @@
 from pathlib import Path
 
-from application.interfaces.repositories import (
-    IgnoreTemplateRepository,
-    RolesTemplateRepository,
-    RulesTemplateRepository,
-)
+from application.config_sources import TemplateSources
 from entities import AgentConfigTemplate
 
 
 class ConfigInitializer:
-    def __init__(
-        self,
-        agents_dir: Path,
-        roles_template_repository: RolesTemplateRepository,
-        rules_template_repository: RulesTemplateRepository,
-        ignore_template_repository: IgnoreTemplateRepository,
-    ) -> None:
+    def __init__(self, agents_dir: Path, sources: TemplateSources) -> None:
         self.__agents_dir = agents_dir
-        self.__roles_template_repository = roles_template_repository
-        self.__rules_template_repository = rules_template_repository
-        self.__ignore_template_repository = ignore_template_repository
+        self.__sources = sources
 
     def initialize(self) -> tuple[list[Path], list[Path]]:
         templates = self.__collect_templates()
@@ -36,9 +24,10 @@ class ConfigInitializer:
 
     def __collect_templates(self) -> list[AgentConfigTemplate]:
         templates = []
-        templates.extend(self.__roles_template_repository.get_role_templates())
-        templates.extend(self.__rules_template_repository.get_rule_templates())
-        templates.extend(self.__ignore_template_repository.get_ignore_templates())
+        templates.extend(self.__sources.roles.get_role_templates())
+        templates.extend(self.__sources.rules.get_rule_templates())
+        templates.extend(self.__sources.ignore.get_ignore_templates())
+        templates.extend(self.__sources.pipelines.get_pipeline_templates())
         return templates
 
     @staticmethod

@@ -1,0 +1,34 @@
+document:
+  dsl: "1.0.0"
+  namespace: uni-ai
+  name: refactoring
+  version: "0.1.0"
+  summary: Refactoring pipeline that preserves behavior under parallel checks
+do:
+  - refactor:
+      call: agent
+      with:
+        agent: ddd-developer
+        prompt: Refactor the code without changing observable behavior
+      then: verify
+  - verify:
+      fork:
+        compete: false
+        branches:
+          - tests:
+              do:
+                - run_tests:
+                    call: agent
+                    with:
+                      agent: ddd-developer
+                      prompt: Run the full test suite
+                    then: exit
+          - quality:
+              do:
+                - run_quality:
+                    call: agent
+                    with:
+                      agent: ddd-developer
+                      prompt: Run ruff and pylint checks
+                    then: exit
+      then: exit

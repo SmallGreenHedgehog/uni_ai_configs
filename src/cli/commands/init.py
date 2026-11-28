@@ -1,9 +1,11 @@
 from pathlib import Path
 
+from application.config_sources import TemplateSources
 from application.initializers import ConfigInitializer
 from cli.commands.base.agent_config_command import AgentConfigCommand
 from infrastructure.repositories import (
     PackageIgnoreTemplateRepository,
+    PackagePipelinesTemplateRepository,
     PackageRolesTemplateRepository,
     PackageRulesTemplateRepository,
 )
@@ -21,15 +23,13 @@ class InitCommand(AgentConfigCommand):
         return help_text
 
     def _execute_for_agents_dir(self, root_dir: Path, agents_dir: Path) -> None:
-        roles_template_repository = PackageRolesTemplateRepository()
-        rules_template_repository = PackageRulesTemplateRepository()
-        ignore_template_repository = PackageIgnoreTemplateRepository()
-        initializer = ConfigInitializer(
-            agents_dir=agents_dir,
-            roles_template_repository=roles_template_repository,
-            rules_template_repository=rules_template_repository,
-            ignore_template_repository=ignore_template_repository,
+        sources = TemplateSources(
+            roles=PackageRolesTemplateRepository(),
+            rules=PackageRulesTemplateRepository(),
+            ignore=PackageIgnoreTemplateRepository(),
+            pipelines=PackagePipelinesTemplateRepository(),
         )
+        initializer = ConfigInitializer(agents_dir=agents_dir, sources=sources)
         created_files, skipped_files = initializer.initialize()
         report = self.__render_report(created_files, skipped_files)
         print(report)
