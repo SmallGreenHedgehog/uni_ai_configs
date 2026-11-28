@@ -14,6 +14,9 @@
 - [`rules/branches.md`](config/agents/rules/branches.md) - правила создания ветвей и черновиков PR
 - [`rules/code-style.md`](config/agents/rules/code-style.md) - правила оформления кода
 - [`rules/commits.md`](config/agents/rules/commits.md) - правила оформления коммитов
+- [`pipelines/feature.yaml`](config/agents/pipelines/feature.yaml) - стартовый пайплайн разработки функциональности
+- [`pipelines/bugfix.yaml`](config/agents/pipelines/bugfix.yaml) - стартовый пайплайн исправления ошибки
+- [`pipelines/refactoring.yaml`](config/agents/pipelines/refactoring.yaml) - стартовый пайплайн рефакторинга
 
 Существующие файлы не перезаписываются. Команда выводит списки созданных и пропущенных файлов.
 
@@ -31,6 +34,8 @@
 - ZooCode
 - ClaudeAgent
 - OpenHands
+
+Пайплайны из каталога [`pipelines/`](config/agents/pipelines) проверяются перед сборкой. При ошибке проверки команда выводит сообщение с именем пайплайна и шага и завершается с кодом 1, не создавая нативные файлы. Формат пайплайнов описан в разделе [pipelines.md](../configuration/pipelines.md).
 
 Пример:
 

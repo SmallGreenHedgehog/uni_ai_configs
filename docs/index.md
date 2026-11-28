@@ -6,8 +6,8 @@ uni_ai_configs
 
 2. Структура проекта
 
-- src/entities - модели данных: роль, правило, ignore-запись, шаблон
-- src/application - прикладная логика: сборка и инициализация конфигурации, контракты репозиториев
+- src/entities - модели данных: роль, правило, ignore-запись, шаблон, пайплайн
+- src/application - прикладная логика: сборка и инициализация конфигурации, проверка и вывод пайплайнов, контракты репозиториев
 - src/infrastructure - чтение данных и шаблонов, настройки окружения
 - src/cli - консольные команды
 - src/templates - универсальные шаблоны конфигурации
@@ -28,6 +28,7 @@ uni_ai_configs
 - [roles.md](configuration/roles.md) - роли
 - [rules.md](configuration/rules.md) - правила
 - [ignore.md](configuration/ignore.md) - ignore-записи
+- [pipelines.md](configuration/pipelines.md) - пайплайны
 
 3.3. Разработка
 
