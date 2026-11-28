@@ -172,6 +172,41 @@ def test_rejects_empty_steps() -> None:
         Pipeline.model_validate({"document": build_document(), "do": []})
 
 
+def test_rejects_conflicting_step_constructs() -> None:
+    step = {
+        "both": {
+            "call": "agent",
+            "with": {"agent": "ddd-developer"},
+            "listen": {"to": {"one": {"with": {"type": "human.reply"}}}},
+        }
+    }
+
+    with pytest.raises(ValidationError, match=r"step 'both' has conflicting constructs: call, listen"):
+        build_pipeline([step])
+
+
+def test_rejects_unknown_fork_field() -> None:
+    step = {"checks": {"fork": {"branch": []}}}
+
+    with pytest.raises(ValidationError, match="fork.branch"):
+        build_pipeline([step])
+
+
+def test_rejects_non_mapping_fork_branch_body() -> None:
+    step = {"checks": {"fork": {"branches": [{"tests": "run"}]}}}
+
+    with pytest.raises(ValidationError, match=r"Fork branch 'tests' must be a mapping"):
+        build_pipeline([step])
+
+
+def test_rejects_invalid_pipeline_name() -> None:
+    document = build_document()
+    document["name"] = "Feature Pipeline"
+
+    with pytest.raises(ValidationError, match=r"Pipeline name 'Feature Pipeline' must match pattern"):
+        Pipeline.model_validate({"document": document, "do": [call_step("analyze")]})
+
+
 def test_exposes_pipeline_name() -> None:
     pipeline = Pipeline.model_validate(
         {
@@ -253,3 +288,25 @@ def test_rejects_duplicate_names_inside_fork_branch() -> None:
                 }
             ]
         )
+
+
+@pytest.mark.parametrize("body", [[], "", None])
+def test_rejects_non_mapping_fork_branch_bodies(body: object) -> None:
+    step = {"checks": {"fork": {"branches": [{"tests": body}]}}}
+
+    with pytest.raises(ValidationError, match=r"Fork branch 'tests' must be a mapping"):
+        build_pipeline([step])
+
+
+def test_rejects_misspelled_call_prompt() -> None:
+    step = {"analyze": {"call": "agent", "with": {"agent": "ddd-developer", "promt": "Analyze"}, "then": "exit"}}
+
+    with pytest.raises(ValidationError, match="promt"):
+        build_pipeline([step])
+
+
+def test_rejects_misspelled_call_transition() -> None:
+    step = {"analyze": {"call": "agent", "with": {"agent": "ddd-developer"}, "thn": "exit"}}
+
+    with pytest.raises(ValidationError, match="thn"):
+        build_pipeline([step])
