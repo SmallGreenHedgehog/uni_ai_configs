@@ -1,0 +1,56 @@
+from pathlib import Path
+
+import pytest
+import yaml
+
+from cli.commands.build import BuildCommand
+from infrastructure.settings import settings
+
+ROLES = {
+    "roles": [
+        {
+            "slug": "architect",
+            "name": "Architect",
+            "description": "Plans the architecture",
+            "roleDefinition": "You plan systems",
+            "whenToUse": "When planning",
+            "customInstructions": "Plan carefully",
+            "groups": ["read"],
+            "source": "project",
+        }
+    ]
+}
+
+BROKEN_PIPELINE = {
+    "document": {
+        "dsl": "1.0.0",
+        "namespace": "uni-ai",
+        "name": "broken",
+        "version": "0.1.0",
+        "summary": "Broken pipeline",
+    },
+    "do": [{"analyze": {"call": "agent", "with": {"agent": "ghost-agent"}, "then": "exit"}}],
+}
+
+
+def write_agents_dir(agents_dir: Path, pipeline: dict) -> None:
+    agents_dir.mkdir(parents=True)
+    (agents_dir / "roles.yaml").write_text(yaml.safe_dump(ROLES), encoding="utf-8")
+    pipelines_dir = agents_dir / "pipelines"
+    pipelines_dir.mkdir()
+    (pipelines_dir / "broken.yaml").write_text(yaml.safe_dump(pipeline), encoding="utf-8")
+
+
+def test_build_reports_invalid_pipeline_and_exits(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys) -> None:
+    agents_dir = tmp_path / "config" / "agents"
+    write_agents_dir(agents_dir, BROKEN_PIPELINE)
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(settings, "agents_dir", agents_dir)
+    monkeypatch.setattr(settings, "builder", "ZooCode")
+
+    with pytest.raises(SystemExit) as error:
+        BuildCommand().run()
+
+    assert error.value.code == 1
+    assert "unknown agent 'ghost-agent'" in capsys.readouterr().out
+    assert not (tmp_path / ".roomodes").exists()

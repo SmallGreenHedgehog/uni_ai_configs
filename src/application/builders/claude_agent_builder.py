@@ -1,3 +1,5 @@
+from pathlib import Path
+
 from application.builders.base_config_builder import BaseConfigBuilder
 from entities import IgnoreEntry, Role, Rule
 from utils.filesystem.directories import replace_dir
@@ -7,7 +9,7 @@ from utils.yaml.values import quote_value_if_needed
 class ClaudeAgentBuilder(BaseConfigBuilder):
     @property
     def _success_message(self) -> str:
-        message = "Built Claude Agent config: .claude/agents/, .claude/rules/, .claudeignore"
+        message = "Built Claude Agent config: .claude/agents/, .claude/rules/, .claudeignore, .claude/commands/"
         return message
 
     def _build_roles(self, roles: list[Role]) -> None:
@@ -45,3 +47,16 @@ class ClaudeAgentBuilder(BaseConfigBuilder):
     def _build_ignore(self, ignore_entries: list[IgnoreEntry]) -> None:
         content = "".join(f"{entry.pattern}\n" for entry in ignore_entries)
         (self._root_dir / ".claudeignore").write_text(content, encoding="utf-8")
+
+    @property
+    def _pipelines_dir(self) -> Path:
+        pipelines_dir = self._root_dir / ".claude" / "commands"
+        return pipelines_dir
+
+    @property
+    def _pipeline_preamble(self) -> str:
+        preamble = (
+            "Delegate each step to the matching sub-agent with the Task tool. "
+            "When a step is a fork, start all of its branches in a single batch."
+        )
+        return preamble
