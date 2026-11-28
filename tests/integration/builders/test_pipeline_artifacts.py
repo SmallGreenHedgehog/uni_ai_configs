@@ -8,6 +8,7 @@ from application.builders import ClaudeAgentBuilder, CodexBuilder, OpenHandsBuil
 from application.config_repositories import ConfigRepositories, TemplateRepositories
 from application.initializers import ConfigInitializer
 from application.pipelines import PipelineValidationError
+from entities import Pipeline
 from infrastructure.repositories import (
     MarkdownRulesRepository,
     PackageIgnoreTemplateRepository,
@@ -45,6 +46,19 @@ def create_repositories(agents_dir: Path) -> ConfigRepositories:
         pipelines=YamlPipelinesRepository(agents_dir, roles_repository),
     )
     return repositories
+
+
+class FailsOnSecondPipelineBuilder(ZooCodeBuilder):
+    def __init__(self, root_dir: Path, repositories: ConfigRepositories) -> None:
+        super().__init__(root_dir=root_dir, repositories=repositories)
+        self.__render_attempts = 0
+
+    def _render_pipeline(self, pipeline: Pipeline, agent_names: dict[str, str]) -> str:
+        self.__render_attempts += 1
+        if self.__render_attempts == 2:
+            raise RuntimeError("pipeline rendering failed")
+        content = super()._render_pipeline(pipeline, agent_names)
+        return content
 
 
 def create_template_repositories() -> TemplateRepositories:
@@ -148,6 +162,29 @@ def test_keeps_user_commands_and_removes_stale_pipelines(tmp_path: Path) -> None
     assert user_command.read_text(encoding="utf-8") == "user command\n"
     assert not stale_pipeline.exists()
     assert (commands_dir / "pipeline-feature.md").exists()
+    assert not list(commands_dir.glob("*.tmp"))
+
+
+def test_keeps_existing_artifacts_when_rendering_fails(tmp_path: Path) -> None:
+    agents_dir = tmp_path / "config" / "agents"
+    ConfigInitializer(agents_dir=agents_dir, repositories=create_template_repositories()).initialize()
+    commands_dir = tmp_path / ".roo" / "commands"
+    commands_dir.mkdir(parents=True)
+    existing_pipeline = commands_dir / "pipeline-feature.md"
+    existing_pipeline.write_text("old pipeline\n", encoding="utf-8")
+    stale_pipeline = commands_dir / "pipeline-stale.md"
+    stale_pipeline.write_text("stale pipeline\n", encoding="utf-8")
+    builder = FailsOnSecondPipelineBuilder(
+        root_dir=tmp_path,
+        repositories=create_repositories(agents_dir),
+    )
+
+    with pytest.raises(RuntimeError, match="pipeline rendering failed"):
+        builder.build()
+
+    assert existing_pipeline.read_text(encoding="utf-8") == "old pipeline\n"
+    assert stale_pipeline.read_text(encoding="utf-8") == "stale pipeline\n"
+    assert not list(commands_dir.glob("*.tmp"))
 
 
 def test_keeps_user_commands_when_no_pipelines_configured(tmp_path: Path) -> None:
