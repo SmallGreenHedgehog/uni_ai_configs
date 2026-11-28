@@ -1,3 +1,5 @@
+import re
+
 import pytest
 from pytest_bdd import given, parsers, then, when
 
@@ -78,7 +80,7 @@ def built_pipeline_has_heading(workspace, scenario_state: ScenarioState) -> None
 @then("собранный пайплайн содержит делегирование агенту architect")
 def built_pipeline_has_agent(workspace, scenario_state: ScenarioState) -> None:
     content = (workspace / scenario_state.pipeline_path).read_text(encoding="utf-8")
-    assert "- Agent: architect" in content
+    assert re.search(r"- Agent: (?:\d{2}-)?architect\b", content)
 
 
 @then("собранный пайплайн содержит ветку fork tests")

@@ -1,6 +1,8 @@
+import shutil
 from pathlib import Path
 
 import pytest
+import yaml
 
 from application.builders import ClaudeAgentBuilder, CodexBuilder, OpenHandsBuilder, ZooCodeBuilder
 from application.config_repositories import ConfigRepositories, TemplateRepositories
@@ -25,6 +27,13 @@ BUILDERS = [
     (CodexBuilder, ".codex/prompts", False),
     (ZooCodeBuilder, ".roo/commands", True),
 ]
+
+AGENT_NAMES = {
+    OpenHandsBuilder: "acceptance-qa-analyst",
+    ClaudeAgentBuilder: "03-acceptance-qa-analyst",
+    CodexBuilder: "acceptance-qa-analyst",
+    ZooCodeBuilder: "acceptance-qa-analyst",
+}
 
 
 def create_repositories(agents_dir: Path) -> ConfigRepositories:
@@ -68,7 +77,7 @@ def test_builds_scaffolded_pipelines_for_every_builder(
     assert feature_content.startswith("---") is has_frontmatter
     assert "tools:" not in feature_content
     assert "## Pipeline: feature" in feature_content
-    assert "- Agent: acceptance-qa-analyst" in feature_content
+    assert f"- Agent: {AGENT_NAMES[builder_class]}" in feature_content
     assert "- Branch: tests" in feature_content
     assert "- Wait for one message of type: human.reply" in feature_content
 
@@ -118,3 +127,80 @@ do:
         builder.build()
 
     assert not (tmp_path / ".roo").exists()
+
+
+def test_keeps_user_commands_and_removes_stale_pipelines(tmp_path: Path) -> None:
+    agents_dir = tmp_path / "config" / "agents"
+    ConfigInitializer(agents_dir=agents_dir, repositories=create_template_repositories()).initialize()
+    commands_dir = tmp_path / ".roo" / "commands"
+    commands_dir.mkdir(parents=True)
+    user_command = commands_dir / "my-command.md"
+    user_command.write_text("user command\n", encoding="utf-8")
+    stale_pipeline = commands_dir / "pipeline-stale.md"
+    stale_pipeline.write_text("stale pipeline\n", encoding="utf-8")
+    builder = ZooCodeBuilder(
+        root_dir=tmp_path,
+        repositories=create_repositories(agents_dir),
+    )
+
+    builder.build()
+
+    assert user_command.read_text(encoding="utf-8") == "user command\n"
+    assert not stale_pipeline.exists()
+    assert (commands_dir / "pipeline-feature.md").exists()
+
+
+def test_keeps_user_commands_when_no_pipelines_configured(tmp_path: Path) -> None:
+    agents_dir = tmp_path / "config" / "agents"
+    initializer = ConfigInitializer(agents_dir=agents_dir, repositories=create_template_repositories())
+    initializer.initialize()
+    shutil.rmtree(agents_dir / "pipelines")
+    commands_dir = tmp_path / ".claude" / "commands"
+    commands_dir.mkdir(parents=True)
+    user_command = commands_dir / "my-command.md"
+    user_command.write_text("user command\n", encoding="utf-8")
+    builder = ClaudeAgentBuilder(
+        root_dir=tmp_path,
+        repositories=create_repositories(agents_dir),
+    )
+
+    builder.build()
+
+    assert user_command.read_text(encoding="utf-8") == "user command\n"
+    assert not list(commands_dir.glob("pipeline-*.md"))
+
+
+def test_keeps_multiline_frontmatter_on_a_single_line(tmp_path: Path) -> None:
+    agents_dir = tmp_path / "config" / "agents"
+    ConfigInitializer(agents_dir=agents_dir, repositories=create_template_repositories()).initialize()
+    multiline_pipeline = """
+document:
+  dsl: "1.0.0"
+  namespace: uni-ai
+  name: multiline
+  version: "0.1.0"
+  summary: |-
+    Feature
+    name: evil
+do:
+  - analyze:
+      call: agent
+      with:
+        agent: ddd-developer
+      then: exit
+"""
+    (agents_dir / "pipelines" / "multiline.yaml").write_text(multiline_pipeline, encoding="utf-8")
+    builder = ZooCodeBuilder(
+        root_dir=tmp_path,
+        repositories=create_repositories(agents_dir),
+    )
+
+    builder.build()
+
+    content = (tmp_path / ".roo" / "commands" / "pipeline-multiline.md").read_text(encoding="utf-8")
+    lines = content.splitlines()
+    assert lines.count("---") == 2
+    assert sum(1 for line in lines if line.startswith("description:")) == 1
+    assert not any(line == "name: evil" for line in lines)
+    frontmatter = yaml.safe_load(content.split("---")[1])
+    assert frontmatter["description"] == "Run the multiline pipeline: Feature\nname: evil"
