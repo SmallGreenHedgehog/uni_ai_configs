@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 from pathlib import Path
 from typing import Any
 
@@ -10,6 +12,31 @@ from entities import Pipeline
 
 
 class YamlPipelinesRepository(PipelinesRepository):
+    class DuplicateKeyFinder:
+        def find(self, node: Any) -> str | None:
+            duplicate = None
+            pending = [node]
+            while pending and duplicate is None:
+                current = pending.pop()
+                if isinstance(current, yaml.MappingNode):
+                    duplicate = self.__mapping_duplicate(current)
+                    pending.extend(value_node for _, value_node in current.value)
+                elif isinstance(current, yaml.SequenceNode):
+                    pending.extend(current.value)
+            return duplicate
+
+        @staticmethod
+        def __mapping_duplicate(node: yaml.MappingNode) -> str | None:
+            duplicate = None
+            seen: list[Any] = []
+            for key_node, _ in node.value:
+                key = key_node.value
+                if key in seen:
+                    duplicate = str(key)
+                    break
+                seen.append(key)
+            return duplicate
+
     def __init__(self, agents_dir: Path, roles_repository: RolesRepository) -> None:
         self.__pipelines_dir = agents_dir / "pipelines"
         self.__roles_repository = roles_repository
@@ -18,26 +45,48 @@ class YamlPipelinesRepository(PipelinesRepository):
         agent_names = {role.slug for role in self.__roles_repository.get_roles()}
         pipelines: list[Pipeline] = []
         names_by_file: dict[str, str] = {}
-        if self.__pipelines_dir.is_dir():
-            for path in sorted(self.__pipelines_dir.glob("*.yaml")):
-                pipeline = self.__read_pipeline(path)
-                self.__validate_unique_name(pipeline, path, names_by_file)
-                self.__validate_agents(pipeline, agent_names)
-                pipelines.append(pipeline)
+        for path in self.__pipeline_paths():
+            pipeline = self.__read_pipeline(path)
+            self.__validate_unique_name(pipeline, path, names_by_file)
+            self.__validate_agents(pipeline, agent_names)
+            pipelines.append(pipeline)
         return pipelines
+
+    def __pipeline_paths(self) -> list[Path]:
+        paths: list[Path] = []
+        if self.__pipelines_dir.is_dir():
+            candidates = [*self.__pipelines_dir.glob("*.yaml"), *self.__pipelines_dir.glob("*.yml")]
+            regular_files = [path for path in candidates if path.is_file()]
+            paths = sorted(regular_files, key=lambda path: path.name)
+        return paths
 
     @classmethod
     def __read_pipeline(cls, path: Path) -> Pipeline:
-        try:
-            document = yaml.safe_load(path.read_text(encoding="utf-8"))
-        except yaml.YAMLError as error:
-            raise PipelineValidationError(f"Pipeline file '{path.name}': {error}") from error
+        document = cls.__load_document(path)
         try:
             pipeline = Pipeline.model_validate(document)
         except ValidationError as error:
             messages = cls.__render_validation_error(document, error)
             raise PipelineValidationError(f"Pipeline file '{path.name}': {messages}") from error
         return pipeline
+
+    @classmethod
+    def __load_document(cls, path: Path) -> Any:
+        try:
+            content = path.read_text(encoding="utf-8")
+            document = yaml.safe_load(content)
+            node = yaml.compose(content)
+        except (OSError, UnicodeDecodeError, yaml.YAMLError) as error:
+            raise PipelineValidationError(f"Pipeline file '{path.name}': {error}") from error
+        cls.__ensure_no_duplicate_keys(path, node)
+        loaded_document = document
+        return loaded_document
+
+    @classmethod
+    def __ensure_no_duplicate_keys(cls, path: Path, node: Any) -> None:
+        duplicate_key = cls.DuplicateKeyFinder().find(node)
+        if duplicate_key is not None:
+            raise PipelineValidationError(f"Pipeline file '{path.name}': duplicate key '{duplicate_key}'")
 
     @classmethod
     def __render_validation_error(cls, document: Any, error: ValidationError) -> str:

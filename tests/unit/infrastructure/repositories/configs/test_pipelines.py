@@ -44,10 +44,10 @@ class InMemoryRolesRepository(RolesRepository):
         return roles
 
 
-def write_pipeline(pipelines_dir: Path, name: str, agent: str = "ddd-developer") -> None:
+def write_pipeline(pipelines_dir: Path, name: str, agent: str = "ddd-developer", suffix: str = ".yaml") -> None:
     pipelines_dir.mkdir(parents=True, exist_ok=True)
     content = VALID_PIPELINE.format(name=name, agent=agent)
-    (pipelines_dir / f"{name}.yaml").write_text(content, encoding="utf-8")
+    (pipelines_dir / f"{name}{suffix}").write_text(content, encoding="utf-8")
 
 
 def create_repository(tmp_path: Path, slugs: list[str] | None = None) -> YamlPipelinesRepository:
@@ -231,3 +231,94 @@ do:
 
     with pytest.raises(PipelineValidationError, match="Fork branch 'tests' must be a mapping"):
         create_repository(tmp_path).get_pipelines()
+
+
+def test_reads_yml_pipeline(tmp_path: Path) -> None:
+    write_pipeline(tmp_path / "pipelines", "feature", suffix=".yml")
+
+    pipelines = create_repository(tmp_path).get_pipelines()
+
+    assert [pipeline.name for pipeline in pipelines] == ["feature"]
+
+
+def test_sorts_mixed_extension_pipelines_by_file_name(tmp_path: Path) -> None:
+    pipelines_dir = tmp_path / "pipelines"
+    write_pipeline(pipelines_dir, "zeta", suffix=".yml")
+    write_pipeline(pipelines_dir, "alpha")
+    write_pipeline(pipelines_dir, "middle", suffix=".yml")
+
+    pipelines = create_repository(tmp_path).get_pipelines()
+
+    assert [pipeline.name for pipeline in pipelines] == ["alpha", "middle", "zeta"]
+
+
+def test_rejects_duplicate_document_key(tmp_path: Path) -> None:
+    pipelines_dir = tmp_path / "pipelines"
+    pipelines_dir.mkdir(parents=True)
+    duplicated_pipeline = """
+document:
+  dsl: "1.0.0"
+  namespace: uni-ai
+  name: broken
+  version: "0.1.0"
+  summary: First document
+document:
+  dsl: "1.0.0"
+  namespace: uni-ai
+  name: broken
+  version: "0.1.0"
+  summary: Second document
+do:
+  - analyze:
+      call: agent
+      with:
+        agent: ddd-developer
+      then: exit
+"""
+    (pipelines_dir / "broken.yaml").write_text(duplicated_pipeline, encoding="utf-8")
+
+    with pytest.raises(PipelineValidationError, match=r"Pipeline file 'broken\.yaml': duplicate key 'document'"):
+        create_repository(tmp_path).get_pipelines()
+
+
+def test_rejects_duplicate_key_inside_step(tmp_path: Path) -> None:
+    pipelines_dir = tmp_path / "pipelines"
+    pipelines_dir.mkdir(parents=True)
+    duplicated_pipeline = """
+document:
+  dsl: "1.0.0"
+  namespace: uni-ai
+  name: broken
+  version: "0.1.0"
+  summary: Broken pipeline
+do:
+  - analyze:
+      call: agent
+      with:
+        agent: ddd-developer
+      then: exit
+      then: exit
+"""
+    (pipelines_dir / "broken.yaml").write_text(duplicated_pipeline, encoding="utf-8")
+
+    with pytest.raises(PipelineValidationError, match=r"Pipeline file 'broken\.yaml': duplicate key 'then'"):
+        create_repository(tmp_path).get_pipelines()
+
+
+def test_reports_invalid_utf8_file(tmp_path: Path) -> None:
+    pipelines_dir = tmp_path / "pipelines"
+    pipelines_dir.mkdir(parents=True)
+    (pipelines_dir / "broken.yaml").write_bytes(b"document: \xff\xfe\n")
+
+    with pytest.raises(PipelineValidationError, match="Pipeline file 'broken.yaml'"):
+        create_repository(tmp_path).get_pipelines()
+
+
+def test_ignores_directory_named_like_pipeline(tmp_path: Path) -> None:
+    pipelines_dir = tmp_path / "pipelines"
+    (pipelines_dir / "dir.yaml").mkdir(parents=True)
+    write_pipeline(pipelines_dir, "feature")
+
+    pipelines = create_repository(tmp_path).get_pipelines()
+
+    assert [pipeline.name for pipeline in pipelines] == ["feature"]
