@@ -55,6 +55,32 @@ def render_document(entries: list[str] | None = None) -> str:
     return content
 
 
+def build_competing_pipeline() -> Pipeline:
+    document = {
+        "dsl": "1.0.0",
+        "namespace": "uni-ai",
+        "name": "bugfix",
+        "version": "0.1.0",
+        "summary": "Bugfix pipeline",
+    }
+    steps = [
+        {
+            "checks": {
+                "fork": {
+                    "compete": True,
+                    "branches": [
+                        {"tests": {"do": [{"run_tests": {"call": "agent", "with": {"agent": "ddd-developer"}}}]}},
+                        {"quality": {"do": [{"run_quality": {"call": "agent", "with": {"agent": "ddd-developer"}}}]}},
+                    ],
+                },
+                "then": "exit",
+            }
+        }
+    ]
+    pipeline = Pipeline.model_validate({"document": document, "do": steps})
+    return pipeline
+
+
 def test_renders_frontmatter_when_entries_given() -> None:
     content = render_document(["name: pipeline-feature", "description: Feature pipeline"])
 
@@ -88,6 +114,22 @@ def test_renders_document_metadata() -> None:
     assert "### Steps" in content
     assert content.endswith("\n")
     assert not content.endswith("\n\n")
+
+
+def test_renders_multiline_summary_on_a_single_metadata_line() -> None:
+    document = {
+        "dsl": "1.0.0",
+        "namespace": "uni-ai",
+        "name": "feature",
+        "version": "0.1.0",
+        "summary": "Feature\nname: evil",
+    }
+    steps = [{"analyze": {"call": "agent", "with": {"agent": "ddd-developer"}, "then": "exit"}}]
+    pipeline = Pipeline.model_validate({"document": document, "do": steps})
+
+    content = PipelineMarkdownRenderer().render(pipeline, [], "Delegate each step.")
+
+    assert "- summary: Feature name: evil" in content
 
 
 def test_renders_call_agent_and_prompt() -> None:
@@ -141,3 +183,22 @@ def test_step_renderer_numbers_steps() -> None:
     assert "#### Step 1: analyze" in content
     assert "#### Step 2: decide" in content
     assert "- Type: fork" in content
+
+
+def test_renders_mapped_agent_name() -> None:
+    agent_names = {"acceptance-qa-analyst": "01-acceptance-qa-analyst"}
+    renderer = PipelineMarkdownRenderer(agent_names)
+
+    content = renderer.render(build_pipeline(), [], "Delegate each step.")
+
+    assert "- Agent: 01-acceptance-qa-analyst" in content
+    assert "- Agent: ddd-developer" in content
+
+
+def test_renders_competing_fork_rule() -> None:
+    renderer = PipelineMarkdownRenderer()
+
+    content = renderer.render(build_competing_pipeline(), [], "Delegate each step.")
+
+    assert "- Mode: compete" in content
+    assert "- Selection: the first finished branch wins and the other branches stop" in content
