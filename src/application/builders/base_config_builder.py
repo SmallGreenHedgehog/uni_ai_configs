@@ -1,3 +1,4 @@
+import os
 from abc import ABC, abstractmethod
 from pathlib import Path
 
@@ -43,21 +44,19 @@ class BaseConfigBuilder(ABC):
         return agent_names
 
     def _build_pipelines(self, pipelines: list[Pipeline], agent_names: dict[str, str]) -> None:
+        rendered_files = self.__render_pipeline_files(pipelines, agent_names)
         pipelines_dir = self._pipelines_dir
         pipelines_dir.mkdir(parents=True, exist_ok=True)
-        self.__remove_pipeline_files(pipelines_dir)
+        for file_name, content in rendered_files.items():
+            self.__write_pipeline_atomically(pipelines_dir / file_name, content)
+        self.__remove_stale_pipeline_files(pipelines_dir, set(rendered_files))
+
+    def __render_pipeline_files(self, pipelines: list[Pipeline], agent_names: dict[str, str]) -> dict[str, str]:
+        rendered_files: dict[str, str] = {}
         for pipeline in pipelines:
             content = self._render_pipeline(pipeline, agent_names)
-            (pipelines_dir / f"pipeline-{pipeline.name}.md").write_text(content, encoding="utf-8")
-
-    @staticmethod
-    def __remove_pipeline_files(pipelines_dir: Path) -> None:
-        for path in pipelines_dir.glob("pipeline-*.md"):
-            path.unlink()
-
-    @property
-    @abstractmethod
-    def _pipelines_dir(self) -> Path: ...
+            rendered_files[f"pipeline-{pipeline.name}.md"] = content
+        return rendered_files
 
     def _render_pipeline(self, pipeline: Pipeline, agent_names: dict[str, str]) -> str:
         frontmatter_entries = self._pipeline_frontmatter_entries(pipeline)
@@ -65,10 +64,6 @@ class BaseConfigBuilder(ABC):
         renderer = PipelineMarkdownRenderer(agent_names)
         content = renderer.render(pipeline, frontmatter_entries, delegation_instruction)
         return content
-
-    @property
-    @abstractmethod
-    def _pipeline_delegation_instruction(self) -> str: ...
 
     def _pipeline_frontmatter_entries(self, pipeline: Pipeline) -> list[str]:
         description = self.__render_pipeline_description(pipeline)
@@ -79,6 +74,26 @@ class BaseConfigBuilder(ABC):
     def __render_pipeline_description(pipeline: Pipeline) -> str:
         description = f"Run the {pipeline.name} pipeline: {pipeline.document.summary}"
         return description
+
+    @staticmethod
+    def __write_pipeline_atomically(path: Path, content: str) -> None:
+        temporary_path = path.with_name(f"{path.name}.tmp")
+        temporary_path.write_text(content, encoding="utf-8")
+        os.replace(temporary_path, path)
+
+    @staticmethod
+    def __remove_stale_pipeline_files(pipelines_dir: Path, produced_files: set[str]) -> None:
+        for path in pipelines_dir.glob("pipeline-*.md"):
+            if path.name not in produced_files:
+                path.unlink()
+
+    @property
+    @abstractmethod
+    def _pipelines_dir(self) -> Path: ...
+
+    @property
+    @abstractmethod
+    def _pipeline_delegation_instruction(self) -> str: ...
 
     @property
     @abstractmethod
