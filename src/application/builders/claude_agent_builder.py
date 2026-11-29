@@ -18,7 +18,7 @@ class ClaudeAgentBuilder(BaseConfigBuilder):
         agent_names = self._pipeline_agent_names(roles)
         for role in roles:
             agent_name = agent_names[role.slug]
-            content = self.__render_agent(role, agent_name)
+            content = self.__build_agent(role, agent_name)
             (agents_dir / f"{agent_name}.md").write_text(content, encoding="utf-8")
 
     @staticmethod
@@ -27,7 +27,7 @@ class ClaudeAgentBuilder(BaseConfigBuilder):
         return agent_names
 
     @staticmethod
-    def __render_agent(role: Role, agent_name: str) -> str:
+    def __build_agent(role: Role, agent_name: str) -> str:
         frontmatter = [
             "---",
             f"name: {agent_name}",

@@ -13,29 +13,29 @@ class CodexBuilder(BaseConfigBuilder):
     def _build_roles(self, roles: list[Role]) -> None:
         config_dir = self._root_dir / ".codex"
         config_dir.mkdir(parents=True, exist_ok=True)
-        rendered_agents: list[str] = []
+        agent_lines: list[str] = []
         for role in roles:
-            rendered_agents.extend(self.__render_agent(role))
-        content = "\n".join(rendered_agents) + "\n"
+            agent_lines.extend(self.__build_agent(role))
+        content = "\n".join(agent_lines) + "\n"
         (config_dir / "config.toml").write_text(content, encoding="utf-8")
 
-    def __render_agent(self, role: Role) -> list[str]:
+    def __build_agent(self, role: Role) -> list[str]:
         prompt = f"{role.role_definition}\n\n{role.when_to_use}\n\n{role.custom_instructions}"
         lines = [
             f"[agents.{role.slug}]",
-            f"description = {self.__render_toml_string(role.description)}",
-            f"prompt = {self.__render_toml_multiline_string(prompt)}",
+            f"description = {self.__build_toml_string(role.description)}",
+            f"prompt = {self.__build_toml_multiline_string(prompt)}",
             "",
         ]
         return lines
 
     @staticmethod
-    def __render_toml_string(value: str) -> str:
+    def __build_toml_string(value: str) -> str:
         escaped = value.replace("\\", "\\\\").replace('"', '\\"')
         return f'"{escaped}"'
 
     @staticmethod
-    def __render_toml_multiline_string(value: str) -> str:
+    def __build_toml_multiline_string(value: str) -> str:
         escaped = value.replace("\\", "\\\\")
         return f'"""{escaped}"""'
 

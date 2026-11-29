@@ -15,11 +15,11 @@ class ZooCodeBuilder(BaseConfigBuilder):
     def _build_roles(self, roles: list[Role]) -> None:
         lines = ["customModes:"]
         for role in roles:
-            lines.extend(self.__render_role(role))
-        rendered = "\n".join(lines) + "\n"
-        (self._root_dir / ".roomodes").write_text(rendered, encoding="utf-8")
+            lines.extend(self.__build_role(role))
+        content = "\n".join(lines) + "\n"
+        (self._root_dir / ".roomodes").write_text(content, encoding="utf-8")
 
-    def __render_role(self, role: Role) -> list[str]:
+    def __build_role(self, role: Role) -> list[str]:
         lines = [
             f"  - slug: {role.slug}",
             f"    name: {role.name}",
@@ -28,14 +28,14 @@ class ZooCodeBuilder(BaseConfigBuilder):
             f"    whenToUse: {quote_value_if_needed(role.when_to_use)}",
             "    customInstructions: |-",
         ]
-        lines.extend(self.__render_instructions(role.custom_instructions))
+        lines.extend(self.__build_instructions(role.custom_instructions))
         lines.append("    groups:")
         lines.extend(f"      - {group}" for group in role.groups)
         lines.append(f"    source: {role.source}")
         return lines
 
     @staticmethod
-    def __render_instructions(value: str) -> list[str]:
+    def __build_instructions(value: str) -> list[str]:
         lines = []
         for line in value.splitlines():
             if line:
