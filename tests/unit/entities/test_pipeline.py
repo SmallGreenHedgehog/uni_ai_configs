@@ -6,6 +6,7 @@ from entities import (
     ForkTask,
     ListenTask,
     Pipeline,
+    PipelineCollection,
     PipelineStep,
     SwitchTask,
 )
@@ -326,6 +327,24 @@ def test_rejects_non_mapping_fork_branch_bodies(body: object) -> None:
 
     with pytest.raises(ValidationError, match=r"Fork branch 'tests' must be a mapping"):
         build_pipeline([step])
+
+
+def test_rejects_duplicate_pipeline_names_in_collection() -> None:
+    first = build_pipeline([call_step("analyze")])
+    second = build_pipeline([call_step("analyze")])
+
+    with pytest.raises(ValidationError, match=r"Pipeline 'feature': duplicate pipeline name"):
+        PipelineCollection(pipelines=[first, second])
+
+
+def test_accepts_unique_pipeline_names_in_collection() -> None:
+    document = build_document()
+    document["name"] = "quickfix"
+    quickfix = Pipeline.model_validate({"document": document, "do": [call_step("analyze")]})
+
+    collection = PipelineCollection(pipelines=[build_pipeline([call_step("analyze")]), quickfix])
+
+    assert [pipeline.name for pipeline in collection.pipelines] == ["feature", "quickfix"]
 
 
 def test_rejects_misspelled_call_prompt() -> None:

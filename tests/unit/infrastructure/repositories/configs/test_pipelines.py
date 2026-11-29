@@ -100,13 +100,30 @@ def test_accepts_pipeline_with_known_agent(tmp_path: Path) -> None:
 
 def test_rejects_duplicate_pipeline_names(tmp_path: Path) -> None:
     pipelines_dir = tmp_path / "pipelines"
-    pipelines_dir.mkdir(parents=True)
-    content = VALID_PIPELINE.format(name="feature", agent="ddd-developer")
-    (pipelines_dir / "first.yaml").write_text(content, encoding="utf-8")
-    (pipelines_dir / "second.yaml").write_text(content, encoding="utf-8")
+    write_pipeline(pipelines_dir, "feature", suffix=".yaml")
+    write_pipeline(pipelines_dir, "feature", suffix=".yml")
 
-    with pytest.raises(PipelineValidationError, match="duplicate pipeline name in 'first.yaml' and 'second.yaml'"):
+    with pytest.raises(PipelineValidationError, match="Pipeline file 'feature.yml': duplicate pipeline name 'feature'"):
         create_repository(tmp_path).get_pipelines()
+
+
+def test_rejects_pipeline_when_file_name_does_not_match(tmp_path: Path) -> None:
+    pipelines_dir = tmp_path / "pipelines"
+    pipelines_dir.mkdir(parents=True)
+    content = VALID_PIPELINE.format(name="other", agent="ddd-developer")
+    (pipelines_dir / "feature.yaml").write_text(content, encoding="utf-8")
+    expected = "Pipeline file 'feature.yaml': name 'other' must match the file name 'feature'"
+
+    with pytest.raises(PipelineValidationError, match=expected):
+        create_repository(tmp_path).get_pipelines()
+
+
+def test_accepts_pipeline_when_file_name_matches(tmp_path: Path) -> None:
+    write_pipeline(tmp_path / "pipelines", "feature")
+
+    pipelines = create_repository(tmp_path).get_pipelines()
+
+    assert [pipeline.name for pipeline in pipelines] == ["feature"]
 
 
 def test_reports_missing_call_with_location(tmp_path: Path) -> None:

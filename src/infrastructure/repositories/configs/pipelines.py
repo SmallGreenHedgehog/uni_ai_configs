@@ -8,7 +8,7 @@ from pydantic import ValidationError
 
 from application.interfaces.repositories import PipelinesRepository, RolesRepository
 from application.pipelines import PipelineValidationError
-from entities import Pipeline
+from entities import Pipeline, PipelineCollection
 
 
 class YamlPipelinesRepository(PipelinesRepository):
@@ -43,14 +43,15 @@ class YamlPipelinesRepository(PipelinesRepository):
 
     def get_pipelines(self) -> list[Pipeline]:
         agent_names = {role.slug for role in self.__roles_repository.get_roles()}
+        paths = self.__pipeline_paths()
         pipelines: list[Pipeline] = []
-        names_by_file: dict[str, str] = {}
-        for path in self.__pipeline_paths():
+        for path in paths:
             pipeline = self.__read_pipeline(path)
-            self.__validate_unique_name(pipeline, path, names_by_file)
+            self.__validate_file_name(pipeline, path)
             self.__validate_agents(pipeline, agent_names)
             pipelines.append(pipeline)
-        return pipelines
+        validated_pipelines = self.__validate_unique_names(pipelines, paths)
+        return validated_pipelines
 
     def __pipeline_paths(self) -> list[Path]:
         paths: list[Path] = []
@@ -66,7 +67,7 @@ class YamlPipelinesRepository(PipelinesRepository):
         try:
             pipeline = Pipeline.model_validate(document)
         except ValidationError as error:
-            messages = cls.__render_validation_error(document, error)
+            messages = cls.__build_validation_error(document, error)
             raise PipelineValidationError(f"Pipeline file '{path.name}': {messages}") from error
         return pipeline
 
@@ -89,57 +90,55 @@ class YamlPipelinesRepository(PipelinesRepository):
             raise PipelineValidationError(f"Pipeline file '{path.name}': duplicate key '{duplicate_key}'")
 
     @classmethod
-    def __render_validation_error(cls, document: Any, error: ValidationError) -> str:
+    def __build_validation_error(cls, document: Any, error: ValidationError) -> str:
         value_error_prefix = "Value error, "
-        rendered_messages: list[str] = []
+        messages: list[str] = []
         for details in error.errors():
-            location = cls.__render_location(document, details["loc"])
+            location_text = cls.__build_location(document, details["loc"])
             message = details["msg"].removeprefix(value_error_prefix)
-            rendered = f"{location}: {message}" if location else message
-            if rendered not in rendered_messages:
-                rendered_messages.append(rendered)
-        joined_messages = "; ".join(rendered_messages)
-        return joined_messages
+            message_text = f"{location_text}: {message}" if location_text else message
+            if message_text not in messages:
+                messages.append(message_text)
+        joined_message = "; ".join(messages)
+        return joined_message
 
     @classmethod
-    def __render_location(cls, document: Any, location: tuple[Any, ...]) -> str:
-        segments: list[str] = []
-        current = document
-        for segment in location:
-            if segment == "task":
+    def __build_location(cls, document: Any, location: tuple[Any, ...]) -> str:
+        path_parts: list[str] = []
+        node = document
+        for path_part in location:
+            if path_part == "task":
                 continue
-            current, rendered_segment = cls.__descend(current, segment)
-            segments.append(rendered_segment)
-        rendered_location = ".".join(segments)
-        return rendered_location
+            node, node_name = cls.__get_next_node(node, path_part)
+            path_parts.append(node_name)
+        location_text = ".".join(path_parts)
+        return location_text
 
     @staticmethod
-    def __descend(current: Any, segment: Any) -> tuple[Any, str]:
-        if isinstance(current, dict) and segment in current:
-            value = current[segment]
-            rendered_segment = str(segment)
-        elif isinstance(current, list) and isinstance(segment, int) and 0 <= segment < len(current):
-            item = current[segment]
+    def __get_next_node(node: Any, path_part: Any) -> tuple[Any, str]:
+        if isinstance(node, dict) and path_part in node:
+            next_node = node[path_part]
+            node_name = str(path_part)
+        elif isinstance(node, list) and isinstance(path_part, int) and 0 <= path_part < len(node):
+            item = node[path_part]
             is_named_mapping = isinstance(item, dict) and len(item) == 1
             if is_named_mapping:
-                step_name, value = next(iter(item.items()))
-                rendered_segment = step_name
+                step_name, next_node = next(iter(item.items()))
+                node_name = step_name
             else:
-                value = item
-                rendered_segment = str(segment)
+                next_node = item
+                node_name = str(path_part)
         else:
-            value = current
-            rendered_segment = str(segment)
-        return value, rendered_segment
+            next_node = node
+            node_name = str(path_part)
+        return next_node, node_name
 
     @staticmethod
-    def __validate_unique_name(pipeline: Pipeline, path: Path, names_by_file: dict[str, str]) -> None:
-        existing_file = names_by_file.get(pipeline.name)
-        if existing_file is not None:
+    def __validate_file_name(pipeline: Pipeline, path: Path) -> None:
+        if path.stem != pipeline.name:
             raise PipelineValidationError(
-                f"Pipeline '{pipeline.name}': duplicate pipeline name in '{existing_file}' and '{path.name}'"
+                f"Pipeline file '{path.name}': name '{pipeline.name}' must match the file name '{path.stem}'"
             )
-        names_by_file[pipeline.name] = path.name
 
     @staticmethod
     def __validate_agents(pipeline: Pipeline, agent_names: set[str]) -> None:
@@ -149,3 +148,22 @@ class YamlPipelinesRepository(PipelinesRepository):
                 raise PipelineValidationError(
                     f"Pipeline '{pipeline.name}': step '{step.name}': unknown agent '{agent_slug}'"
                 )
+
+    @classmethod
+    def __validate_unique_names(cls, pipelines: list[Pipeline], paths: list[Path]) -> list[Pipeline]:
+        try:
+            collection = PipelineCollection(pipelines=pipelines)
+        except ValidationError as error:
+            raise cls.__build_duplicate_name_error(error, paths) from error
+        validated_pipelines = collection.pipelines
+        return validated_pipelines
+
+    @classmethod
+    def __build_duplicate_name_error(cls, error: ValidationError, paths: list[Path]) -> PipelineValidationError:
+        details = error.errors()[0]
+        index = int(details["loc"][1])
+        path = paths[index]
+        name = details["ctx"]["name"]
+        message = f"Pipeline file '{path.name}': duplicate pipeline name '{name}'"
+        duplicate_error = PipelineValidationError(message)
+        return duplicate_error

@@ -3,7 +3,8 @@ from __future__ import annotations
 import re
 from typing import Any, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
+from pydantic import BaseModel, ConfigDict, Field, ValidationError, field_validator, model_validator
+from pydantic_core import InitErrorDetails, PydanticCustomError
 
 
 class PipelineDocument(BaseModel):
@@ -296,3 +297,33 @@ class PipelineGraph:
 ForkBranch.model_rebuild()
 PipelineStep.model_rebuild()
 Pipeline.model_rebuild()
+
+
+class PipelineCollection(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    pipelines: list[Pipeline]
+
+    @model_validator(mode="after")
+    def validate_unique_names(self) -> PipelineCollection:
+        seen_names: set[str] = set()
+        validated = self
+        for index, pipeline in enumerate(self.pipelines):
+            if pipeline.name in seen_names:
+                raise self.__duplicate_name_error(pipeline, index)
+            seen_names.add(pipeline.name)
+        return validated
+
+    @staticmethod
+    def __duplicate_name_error(pipeline: Pipeline, index: int) -> ValidationError:
+        duplicate_error = InitErrorDetails(
+            type=PydanticCustomError(
+                "duplicate_pipeline_name",
+                "Pipeline '{name}': duplicate pipeline name",
+                {"name": pipeline.name},
+            ),
+            loc=("pipelines", index),
+            input=pipeline,
+        )
+        error = ValidationError.from_exception_data(title="PipelineCollection", line_errors=[duplicate_error])
+        return error
