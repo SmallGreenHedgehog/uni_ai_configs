@@ -63,6 +63,25 @@ BROKEN_FORK_PIPELINE = {
     "do": [{"checks": {"fork": {"branches": [{"tests": ["run"]}]}, "then": "exit"}}],
 }
 
+FEATURE_PIPELINE = {
+    "document": {
+        "dsl": "1.0.0",
+        "namespace": "uni-ai",
+        "name": "feature",
+        "version": "0.1.0",
+        "summary": "Feature pipeline",
+    },
+    "do": [
+        {
+            "analyze": {
+                "call": "agent",
+                "with": {"agent": "architect", "prompt": "Analyze the feature"},
+                "then": "exit",
+            }
+        }
+    ],
+}
+
 
 def run_build(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, pipeline: dict) -> None:
     agents_dir = tmp_path / "config" / "agents"
@@ -73,6 +92,28 @@ def run_build(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, pipeline: dict) -
     with pytest.raises(SystemExit) as error:
         BuildCommand().run()
     assert error.value.code == 1
+
+
+def test_build_command_writes_artifacts_for_injected_builder(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    agents_dir = tmp_path / "config" / "agents"
+    agents_dir.mkdir(parents=True)
+    (agents_dir / "roles.yaml").write_text(yaml.safe_dump(ROLES), encoding="utf-8")
+    (agents_dir / "ignore").write_text("", encoding="utf-8")
+    pipelines_dir = agents_dir / "pipelines"
+    pipelines_dir.mkdir()
+    (pipelines_dir / "feature.yaml").write_text(yaml.safe_dump(FEATURE_PIPELINE), encoding="utf-8")
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(settings, "agents_dir", agents_dir)
+    monkeypatch.setattr(settings, "builder", "ZooCode")
+
+    BuildCommand().run()
+
+    assert (tmp_path / ".roomodes").exists()
+    pipeline_file = tmp_path / ".roo" / "commands" / "pipeline-feature.md"
+    assert "## Pipeline: feature" in pipeline_file.read_text(encoding="utf-8")
 
 
 def test_build_reports_invalid_pipeline_and_exits(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys) -> None:
