@@ -12,6 +12,13 @@ from infrastructure.repositories import (
 
 
 class InitCommand(AgentConfigCommand):
+    def __init__(self) -> None:
+        super().__init__()
+        self.__repositories: TemplateRepositories
+        self.__initializer: ConfigInitializer
+        self.__init_repositories()
+        self.__init_initializer()
+
     @property
     def name(self) -> str:
         name = "init"
@@ -22,20 +29,26 @@ class InitCommand(AgentConfigCommand):
         help_text = "Initialize agent configs from package templates"
         return help_text
 
-    def _execute_for_agents_dir(self, root_dir: Path, agents_dir: Path) -> None:
+    def __init_repositories(self) -> None:
         repositories = TemplateRepositories(
             roles=PackageRolesTemplateRepository(),
             rules=PackageRulesTemplateRepository(),
             ignore=PackageIgnoreTemplateRepository(),
             pipelines=PackagePipelinesTemplateRepository(),
         )
-        initializer = ConfigInitializer(agents_dir=agents_dir, repositories=repositories)
-        created_files, skipped_files = initializer.initialize()
-        report = self.__render_report(created_files, skipped_files)
+        self.__repositories = repositories
+
+    def __init_initializer(self) -> None:
+        initializer = ConfigInitializer(agents_dir=self._agents_dir, repositories=self.__repositories)
+        self.__initializer = initializer
+
+    def _execute_configured(self) -> None:
+        created_files, skipped_files = self.__initializer.initialize()
+        report = self.__build_report(created_files, skipped_files)
         print(report)
 
     @staticmethod
-    def __render_report(created_files: list[Path], skipped_files: list[Path]) -> str:
+    def __build_report(created_files: list[Path], skipped_files: list[Path]) -> str:
         lines: list[str] = []
         if created_files:
             lines.append("Initialized agent configs:")
