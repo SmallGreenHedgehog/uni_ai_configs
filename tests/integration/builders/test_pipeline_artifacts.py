@@ -51,13 +51,13 @@ def create_repositories(agents_dir: Path) -> ConfigRepositories:
 class FailsOnSecondPipelineBuilder(ZooCodeBuilder):
     def __init__(self, root_dir: Path, repositories: ConfigRepositories) -> None:
         super().__init__(root_dir=root_dir, repositories=repositories)
-        self.__render_attempts = 0
+        self.__build_attempts = 0
 
-    def _render_pipeline(self, pipeline: Pipeline, agent_names: dict[str, str]) -> str:
-        self.__render_attempts += 1
-        if self.__render_attempts == 2:
-            raise RuntimeError("pipeline rendering failed")
-        content = super()._render_pipeline(pipeline, agent_names)
+    def _build_pipeline(self, pipeline: Pipeline, agent_names: dict[str, str]) -> str:
+        self.__build_attempts += 1
+        if self.__build_attempts == 2:
+            raise RuntimeError("pipeline build failed")
+        content = super()._build_pipeline(pipeline, agent_names)
         return content
 
 
@@ -165,7 +165,7 @@ def test_keeps_user_commands_and_removes_stale_pipelines(tmp_path: Path) -> None
     assert not list(commands_dir.glob("*.tmp"))
 
 
-def test_keeps_existing_artifacts_when_rendering_fails(tmp_path: Path) -> None:
+def test_keeps_existing_artifacts_when_building_fails(tmp_path: Path) -> None:
     agents_dir = tmp_path / "config" / "agents"
     ConfigInitializer(agents_dir=agents_dir, repositories=create_template_repositories()).initialize()
     commands_dir = tmp_path / ".roo" / "commands"
@@ -179,7 +179,7 @@ def test_keeps_existing_artifacts_when_rendering_fails(tmp_path: Path) -> None:
         repositories=create_repositories(agents_dir),
     )
 
-    with pytest.raises(RuntimeError, match="pipeline rendering failed"):
+    with pytest.raises(RuntimeError, match="pipeline build failed"):
         builder.build()
 
     assert existing_pipeline.read_text(encoding="utf-8") == "old pipeline\n"

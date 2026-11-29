@@ -19,11 +19,11 @@ class OpenHandsBuilder(BaseConfigBuilder):
         agents_dir = self._root_dir / ".openhands" / "agents"
         replace_dir(agents_dir)
         for role in roles:
-            content = self.__render_agent(role)
+            content = self.__build_agent(role)
             (agents_dir / f"{role.slug}.md").write_text(content, encoding="utf-8")
 
     @staticmethod
-    def __render_agent(role: Role) -> str:
+    def __build_agent(role: Role) -> str:
         tool_lines = [f"  - {tool_name}" for tool_name in OpenHandsBuilder.__full_permission_tool_names]
         frontmatter = [
             "---",
@@ -51,7 +51,7 @@ class OpenHandsBuilder(BaseConfigBuilder):
                     "hooks": [
                         {
                             "type": "command",
-                            "command": self.__render_ignore_hook(ignore_entries),
+                            "command": self.__build_ignore_hook(ignore_entries),
                         }
                     ],
                 }
@@ -63,7 +63,7 @@ class OpenHandsBuilder(BaseConfigBuilder):
         hooks_path.write_text(content, encoding="utf-8")
 
     @staticmethod
-    def __render_ignore_hook(ignore_entries: list[IgnoreEntry]) -> str:
+    def __build_ignore_hook(ignore_entries: list[IgnoreEntry]) -> str:
         patterns = [entry.pattern for entry in ignore_entries]
         patterns_literal = json.dumps(patterns)
         command_parts = [
