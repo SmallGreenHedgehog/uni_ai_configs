@@ -30,6 +30,7 @@
 - Codex
 - ZooCode
 - ClaudeAgent
+- Cline
 - OpenHands
 
 Пример:
