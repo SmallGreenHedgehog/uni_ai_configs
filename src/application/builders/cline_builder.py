@@ -13,17 +13,23 @@ class ClineBuilder(BaseConfigBuilder):
     def _build_roles(self, roles: list[Role]) -> None:
         skills_dir = self._root_dir / ".cline" / "skills"
         replace_dir(skills_dir)
-        for role in roles:
-            skill_dir = skills_dir / role.slug
+        for index, role in enumerate(roles, start=1):
+            skill_name = self.__build_skill_name(role, index)
+            skill_dir = skills_dir / skill_name
             skill_dir.mkdir()
-            content = self.__render_skill(role)
+            content = self.__render_skill(role, skill_name)
             (skill_dir / "SKILL.md").write_text(content, encoding="utf-8")
 
     @staticmethod
-    def __render_skill(role: Role) -> str:
+    def __build_skill_name(role: Role, index: int) -> str:
+        skill_name = f"{index:02d}-{role.slug}"
+        return skill_name
+
+    @staticmethod
+    def __render_skill(role: Role, skill_name: str) -> str:
         frontmatter = [
             "---",
-            f"name: {role.slug}",
+            f"name: {skill_name}",
             f"description: {quote_value_if_needed(role.description)}",
             "---",
             "",
