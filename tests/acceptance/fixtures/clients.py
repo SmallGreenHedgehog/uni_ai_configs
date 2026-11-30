@@ -3,6 +3,7 @@ import pytest
 from tests.acceptance.support.clients import (
     BuildClient,
     ClaudeAgentConfigFileClient,
+    ClineAgentConfigFileClient,
     CodexConfigFileClient,
     IgnoreFileClient,
     InitClient,
@@ -34,6 +35,12 @@ def codex_config_file_client() -> CodexConfigFileClient:
 @pytest.fixture
 def claude_agent_config_file_client() -> ClaudeAgentConfigFileClient:
     client = ClaudeAgentConfigFileClient()
+    return client
+
+
+@pytest.fixture
+def cline_agent_config_file_client() -> ClineAgentConfigFileClient:
+    client = ClineAgentConfigFileClient()
     return client
 
 
