@@ -5,6 +5,7 @@ from tests.acceptance.support.expectations.claude import (
 )
 from tests.acceptance.support.expectations.cline import (
     build_cline_skill_body,
+    build_cline_skill_name,
     extract_cline_description,
 )
 from tests.acceptance.support.expectations.codex import build_codex_prompt
@@ -24,6 +25,7 @@ __all__ = [
     "build_claude_agent_body",
     "build_claude_agent_name",
     "build_cline_skill_body",
+    "build_cline_skill_name",
     "build_codex_prompt",
     "build_openhands_role_group_names",
     "build_openhands_subagent_body",
