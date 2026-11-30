@@ -37,18 +37,22 @@ def cline_agents_have_file_per_role(workspace: Path) -> None:
 
 @then("каждый файл агента Cline называется по slug соответствующей роли")
 def cline_agent_filenames_follow_slugs(workspace: Path) -> None:
-    cline_agents_have_file_per_role(workspace)
+    roles = YamlRolesRepository(settings.agents_dir).get_roles()
+    agents_dir = workspace / ".cline" / "agents"
+    for role in roles:
+        agent_path = agents_dir / f"{role.slug}.md"
+        assert agent_path.is_file(), f"{role.slug}: missing agent file {agent_path.name}"
 
 
 @then("каждый файл агента Cline содержит frontmatter с полями name и description")
 def cline_agents_have_metadata(workspace: Path, cline_agent_config_file_client) -> None:
     roles = YamlRolesRepository(settings.agents_dir).get_roles()
     for role in roles:
-        agent = cline_agent_config_file_client.read(
+        metadata = cline_agent_config_file_client.read_metadata(
             workspace / ".cline" / "agents" / f"{role.slug}.md"
         )
-        assert "name" in agent
-        assert "description" in agent
+        assert "name" in metadata, f"{role.slug}: frontmatter has no name field"
+        assert "description" in metadata, f"{role.slug}: frontmatter has no description field"
 
 
 @then("значение поля name каждого агента Cline соответствует slug роли")
