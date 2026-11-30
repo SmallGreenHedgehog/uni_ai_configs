@@ -6,7 +6,7 @@ from pytest_bdd import given, then, when
 from infrastructure.repositories import MarkdownRulesRepository, YamlRolesRepository
 from infrastructure.settings import settings
 from tests.acceptance.support.context import ScenarioState
-from tests.acceptance.support.expectations import build_cline_agent_body
+from tests.acceptance.support.expectations import build_cline_skill_body
 
 
 @given("сборщик настроен на Cline")
@@ -25,71 +25,73 @@ def build_cline_executed(build_client, scenario_state: ScenarioState) -> None:
     scenario_state.command_output = build_client.run()
 
 
-@then("каталог .cline/agents содержит один файл агента для каждой роли из roles.yaml")
-def cline_agents_have_file_per_role(workspace: Path) -> None:
+@then("каталог .cline/skills содержит один навык для каждой роли из roles.yaml")
+def cline_skills_have_directory_per_role(workspace: Path) -> None:
     roles = YamlRolesRepository(settings.agents_dir).get_roles()
-    generated_names = {
-        path.stem for path in (workspace / ".cline" / "agents").glob("*.md")
-    }
-    expected_names = {role.slug for role in roles}
-    assert generated_names == expected_names
+    skills_dir = workspace / ".cline" / "skills"
+    generated_slugs = {path.name for path in skills_dir.iterdir() if path.is_dir()}
+    expected_slugs = {role.slug for role in roles}
+    assert generated_slugs == expected_slugs
 
 
-@then("каждый файл агента Cline называется по slug соответствующей роли")
-def cline_agent_filenames_follow_slugs(workspace: Path) -> None:
+@then("каждый каталог навыка Cline называется по slug соответствующей роли")
+def cline_skill_directories_follow_slugs(workspace: Path) -> None:
     roles = YamlRolesRepository(settings.agents_dir).get_roles()
-    agents_dir = workspace / ".cline" / "agents"
+    skills_dir = workspace / ".cline" / "skills"
     for role in roles:
-        agent_path = agents_dir / f"{role.slug}.md"
-        assert agent_path.is_file(), f"{role.slug}: missing agent file {agent_path.name}"
+        skill_dir = skills_dir / role.slug
+        assert skill_dir.is_dir(), f"{role.slug}: missing skill directory {skill_dir.name}"
 
 
-@then("каждый файл агента Cline содержит frontmatter с полями name и description")
-def cline_agents_have_metadata(workspace: Path, cline_agent_config_file_client) -> None:
+@then("каждый каталог навыка Cline содержит файл навыка SKILL.md")
+def cline_skill_directories_have_skill_file(workspace: Path) -> None:
     roles = YamlRolesRepository(settings.agents_dir).get_roles()
+    skills_dir = workspace / ".cline" / "skills"
     for role in roles:
-        metadata = cline_agent_config_file_client.read_metadata(
-            workspace / ".cline" / "agents" / f"{role.slug}.md"
+        skill_path = skills_dir / role.slug / "SKILL.md"
+        assert skill_path.is_file(), f"{role.slug}: missing skill file {skill_path.name}"
+
+
+@then("каждый файл навыка Cline содержит frontmatter с полями name и description")
+def cline_skills_have_metadata(workspace: Path, cline_skill_file_client) -> None:
+    roles = YamlRolesRepository(settings.agents_dir).get_roles()
+    skills_dir = workspace / ".cline" / "skills"
+    for role in roles:
+        metadata = cline_skill_file_client.read_metadata(
+            skills_dir / role.slug / "SKILL.md"
         )
         assert "name" in metadata, f"{role.slug}: frontmatter has no name field"
         assert "description" in metadata, f"{role.slug}: frontmatter has no description field"
 
 
-@then("значение поля name каждого агента Cline соответствует slug роли")
-def cline_agents_have_slug_names(
-    workspace: Path, cline_agent_config_file_client
-) -> None:
+@then("значение поля name каждого навыка Cline соответствует slug роли")
+def cline_skills_have_slug_names(workspace: Path, cline_skill_file_client) -> None:
     roles = YamlRolesRepository(settings.agents_dir).get_roles()
+    skills_dir = workspace / ".cline" / "skills"
     for role in roles:
-        agent = cline_agent_config_file_client.read(
-            workspace / ".cline" / "agents" / f"{role.slug}.md"
-        )
-        assert agent["name"] == role.slug
+        skill = cline_skill_file_client.read(skills_dir / role.slug / "SKILL.md")
+        assert skill["name"] == role.slug
 
 
-@then("значение поля description каждого агента Cline соответствует описанию роли")
-def cline_agents_have_descriptions(
-    workspace: Path, cline_agent_config_file_client
-) -> None:
+@then("значение поля description каждого навыка Cline соответствует описанию роли")
+def cline_skills_have_descriptions(workspace: Path, cline_skill_file_client) -> None:
     roles = YamlRolesRepository(settings.agents_dir).get_roles()
+    skills_dir = workspace / ".cline" / "skills"
     for role in roles:
-        agent = cline_agent_config_file_client.read(
-            workspace / ".cline" / "agents" / f"{role.slug}.md"
-        )
-        assert agent["description"] == role.description
+        skill = cline_skill_file_client.read(skills_dir / role.slug / "SKILL.md")
+        assert skill["description"] == role.description
 
 
 @then(
-    "для каждой роли тело файла агента Cline содержит определение роли, "
+    "для каждой роли тело файла навыка Cline содержит определение роли, "
     "условия применения и пользовательские инструкции, разделённые пустыми строками"
 )
-def cline_agents_have_body(workspace: Path, cline_agent_config_file_client) -> None:
+def cline_skills_have_body(workspace: Path, cline_skill_file_client) -> None:
     roles = YamlRolesRepository(settings.agents_dir).get_roles()
+    skills_dir = workspace / ".cline" / "skills"
     for role in roles:
-        agent = cline_agent_config_file_client.read(
-            workspace / ".cline" / "agents" / f"{role.slug}.md"
-        )
-        assert agent["body"] == build_cline_agent_body(role)
+        skill = cline_skill_file_client.read(skills_dir / role.slug / "SKILL.md")
+        assert skill["body"] == build_cline_skill_body(role)
 
 
 @then("каталог .cline/rules содержит только файлы правил из каталога конфигурации агентов")
