@@ -18,7 +18,7 @@ class Settings(BaseSettings):
         validation_alias="UNI_AGENTS_PATH",
     )
 
-    builder: Literal["Codex", "ZooCode", "ClaudeAgent", "OpenHands"] = Field(
+    builder: Literal["Codex", "ZooCode", "ClaudeAgent", "Cline", "OpenHands"] = Field(
         default="ZooCode",
         validation_alias="UNI_BUILDER",
     )
