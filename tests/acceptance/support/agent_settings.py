@@ -4,6 +4,7 @@ from pathlib import Path
 from tests.acceptance.support.clients import CodexConfigFileClient
 from tests.acceptance.support.expectations import (
     extract_claude_description,
+    extract_cline_description,
     extract_openhands_description,
     extract_roomodes_description,
 )
@@ -63,6 +64,22 @@ class ClaudeAgentBuildSettings(AgentBuildSettings):
 
     def rules_dir(self, workspace: Path) -> Path:
         rules_dir = workspace / ".claude" / "rules"
+        return rules_dir
+
+
+class ClineBuildSettings(AgentBuildSettings):
+    def rendered_description(self, workspace: Path) -> str:
+        agent_path = next((workspace / ".cline" / "agents").glob("*.md"))
+        content = agent_path.read_text(encoding="utf-8")
+        rendered = extract_cline_description(content)
+        return rendered
+
+    def ignore_file_path(self, workspace: Path) -> Path:
+        path = workspace / ".clineignore"
+        return path
+
+    def rules_dir(self, workspace: Path) -> Path:
+        rules_dir = workspace / ".cline" / "rules"
         return rules_dir
 
 
