@@ -52,7 +52,23 @@
 
 Для каждой роли создаётся отдельный Markdown-файл с именем `{index}-{slug}.md`, где `index` - номер роли в [`roles.yaml`](config/agents/roles.yaml) начиная с 1, дополненный нулём до двух знаков. Метаданное `name` совпадает с именем файла без расширения, поэтому список агентов в Claude Agent отображается в порядке ролей из [`roles.yaml`](config/agents/roles.yaml). Файл содержит метаданные `name` и `description`, а также тело, объединяющее определение роли, условия применения и инструкции, разделённые пустыми строками. Каталог `.claude/rules` пересоздаётся заново и содержит только файлы правил из исходной конфигурации.
 
-5. OpenHands
+5. Cline
+
+Создаваемые файлы:
+
+- [`.cline/agents/`](src/application/builders/cline_builder.py:13) - по одному Markdown-файлу на роль
+- [`.cline/rules/`](src/application/builders/cline_builder.py:33) - файлы правил
+- [`.clineignore`](src/application/builders/cline_builder.py:39) - ignore-шаблоны
+
+| Элемент конфигурации | Файл результата |
+|---|---|
+| роли | [`.cline/agents/`](src/application/builders/cline_builder.py:13) |
+| правила | [`.cline/rules/`](src/application/builders/cline_builder.py:33) |
+| ignore-записи | [`.clineignore`](src/application/builders/cline_builder.py:39) |
+
+Для каждой роли создаётся отдельный Markdown-файл с именем `{slug}.md`. Файл содержит YAML frontmatter с полями `name` и `description`: `name` совпадает со slug роли, `description` заключается в кавычки только когда это необходимо для корректного YAML. Тело файла объединяет определение роли, условия применения и пользовательские инструкции, разделённые пустыми строками. Каталог `.cline/rules` пересоздаётся заново и содержит только файлы правил из исходной конфигурации с сохранением имён и содержимого. Каждый непустой ignore-шаблон записывается в [`.clineignore`](src/application/builders/cline_builder.py:39) отдельной строкой.
+
+6. OpenHands
 
 Создаваемые файлы:
 
@@ -72,6 +88,6 @@
 
 Ignore-записи попадают в [`.openhands/hooks.json`](src/application/builders/openhands_builder.py:55): файл содержит hook `pre_tool_use`, который запрещает операции с игнорируемыми путями.
 
-6. Общие правила
+7. Общие правила
 
 Сгенерированные файлы не редактируются вручную и исключены из Git.
