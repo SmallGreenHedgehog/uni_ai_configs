@@ -56,17 +56,17 @@
 
 Создаваемые файлы:
 
-- [`.cline/agents/`](src/application/builders/cline_builder.py:13) - по одному Markdown-файлу на роль
-- [`.cline/rules/`](src/application/builders/cline_builder.py:33) - файлы правил
-- [`.clineignore`](src/application/builders/cline_builder.py:39) - ignore-шаблоны
+- [`.cline/skills/`](src/application/builders/cline_builder.py:14) - по одному навыку на роль, в каталоге `{slug}/` файл `SKILL.md`
+- [`.cline/rules/`](src/application/builders/cline_builder.py:35) - файлы правил
+- [`.clineignore`](src/application/builders/cline_builder.py:41) - ignore-шаблоны
 
 | Элемент конфигурации | Файл результата |
 |---|---|
-| роли | [`.cline/agents/`](src/application/builders/cline_builder.py:13) |
-| правила | [`.cline/rules/`](src/application/builders/cline_builder.py:33) |
-| ignore-записи | [`.clineignore`](src/application/builders/cline_builder.py:39) |
+| роли | [`.cline/skills/`](src/application/builders/cline_builder.py:14) |
+| правила | [`.cline/rules/`](src/application/builders/cline_builder.py:35) |
+| ignore-записи | [`.clineignore`](src/application/builders/cline_builder.py:41) |
 
-Для каждой роли создаётся отдельный Markdown-файл с именем `{slug}.md`. Файл содержит YAML frontmatter с полями `name` и `description`: `name` совпадает со slug роли, `description` заключается в кавычки только когда это необходимо для корректного YAML. Тело файла объединяет определение роли, условия применения и пользовательские инструкции, разделённые пустыми строками. Каталог `.cline/rules` пересоздаётся заново и содержит только файлы правил из исходной конфигурации с сохранением имён и содержимого. Каждый непустой ignore-шаблон записывается в [`.clineignore`](src/application/builders/cline_builder.py:39) отдельной строкой.
+Для каждой роли создаётся отдельный навык: каталог `.cline/skills/{slug}/` с файлом `SKILL.md`. Файл содержит YAML frontmatter с полями `name` и `description`: `name` совпадает со slug роли, `description` заключается в кавычки только когда это необходимо для корректного YAML. Cline документирует для навыка только эти два поля - `name` обязан совпадать с именем каталога и записываться в kebab-case, `description` не должен превышать 1024 символа; остальные поля спецификации Agent Skills (`license`, `compatibility`, `metadata`, `allowed-tools`) Cline не документирует, поэтому сборщик их не пишет. Тело файла объединяет определение роли, условия применения и пользовательские инструкции, разделённые пустыми строками. Каталог `.cline/rules` пересоздаётся заново и содержит только файлы правил из исходной конфигурации с сохранением имён и содержимого. Каждый непустой ignore-шаблон записывается в [`.clineignore`](src/application/builders/cline_builder.py:41) отдельной строкой.
 
 6. OpenHands
 
