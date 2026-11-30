@@ -1,7 +1,7 @@
 from tests.acceptance.support.clients.cli import BuildClient, InitClient
 from tests.acceptance.support.clients.file import (
     ClaudeAgentConfigFileClient,
-    ClineAgentConfigFileClient,
+    ClineSkillFileClient,
     CodexConfigFileClient,
     IgnoreFileClient,
     JsonFileClient,
@@ -14,7 +14,7 @@ __all__ = [
     "BuildClient",
     "InitClient",
     "ClaudeAgentConfigFileClient",
-    "ClineAgentConfigFileClient",
+    "ClineSkillFileClient",
     "CodexConfigFileClient",
     "IgnoreFileClient",
     "JsonFileClient",

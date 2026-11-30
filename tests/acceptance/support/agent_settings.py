@@ -69,8 +69,8 @@ class ClaudeAgentBuildSettings(AgentBuildSettings):
 
 class ClineBuildSettings(AgentBuildSettings):
     def rendered_description(self, workspace: Path) -> str:
-        agent_path = next((workspace / ".cline" / "agents").glob("*.md"))
-        content = agent_path.read_text(encoding="utf-8")
+        skill_path = next((workspace / ".cline" / "skills").glob("*/SKILL.md"))
+        content = skill_path.read_text(encoding="utf-8")
         rendered = extract_cline_description(content)
         return rendered
 
