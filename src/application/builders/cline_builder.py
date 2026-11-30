@@ -7,18 +7,20 @@ from utils.yaml.values import quote_value_if_needed
 class ClineBuilder(BaseConfigBuilder):
     @property
     def _success_message(self) -> str:
-        message = "Built Cline config: .cline/agents/, .cline/rules/, .clineignore"
+        message = "Built Cline config: .cline/skills/, .cline/rules/, .clineignore"
         return message
 
     def _build_roles(self, roles: list[Role]) -> None:
-        agents_dir = self._root_dir / ".cline" / "agents"
-        replace_dir(agents_dir)
+        skills_dir = self._root_dir / ".cline" / "skills"
+        replace_dir(skills_dir)
         for role in roles:
-            content = self.__render_agent(role)
-            (agents_dir / f"{role.slug}.md").write_text(content, encoding="utf-8")
+            skill_dir = skills_dir / role.slug
+            skill_dir.mkdir()
+            content = self.__render_skill(role)
+            (skill_dir / "SKILL.md").write_text(content, encoding="utf-8")
 
     @staticmethod
-    def __render_agent(role: Role) -> str:
+    def __render_skill(role: Role) -> str:
         frontmatter = [
             "---",
             f"name: {role.slug}",
