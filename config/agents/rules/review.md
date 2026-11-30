@@ -1,8 +1,13 @@
 # review
 
+Iterations:
+a review runs in several iterations; work with the comments of the current iteration
+a comment resolved earlier or already answered with a fix is not processed again
+consider a comment open when its thread is not resolved and the code lacks the requested change
+
 Comment Verification:
-read every review comment in the pull request
-check the comment against the changed code and established best practice
+read every open review comment in the pull request
+check the comment against the current state of the changed code and established best practice
 consult official documentation and best practice sources when the correctness of a comment is unclear
 a comment is valid when it reports a real defect, a real risk or a clear improvement
 a comment is not valid when the current code is already correct or the proposal makes it worse
@@ -19,4 +24,5 @@ base the explanation on the existing code, the project rules or best practice
 
 Replies:
 write every reply inside the comment thread it answers
+answer each comment once
 do not replace replies with a separate summary comment
