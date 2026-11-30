@@ -1,0 +1,86 @@
+document:
+  dsl: "1.0.0"
+  namespace: uni-ai
+  name: feature
+  version: "0.1.0"
+  summary: Feature development pipeline from acceptance scenarios to documentation
+do:
+  - analyze:
+      call: agent
+      with:
+        agent: acceptance-qa-analyst
+        prompt: Write acceptance scenarios for the feature
+      then: bind
+  - bind:
+      call: agent
+      with:
+        agent: acceptance-qa-developer
+        prompt: Bind the acceptance scenarios to pytest
+      then: clarify
+  - clarify:
+      switch:
+        - when: requirements_unclear
+          then: ask_user
+        - when: scenarios_ready
+          then: plan_unit
+      default: plan_unit
+  - ask_user:
+      listen:
+        to:
+          one:
+            with:
+              type: human.reply
+      then: bind
+  - plan_unit:
+      call: agent
+      with:
+        agent: tdd-test-writer
+        prompt: Write a minimal failing test for the next unit
+      then: implement
+  - implement:
+      call: agent
+      with:
+        agent: ddd-developer
+        prompt: Implement the unit until the test passes
+      then: evaluate
+  - evaluate:
+      switch:
+        - when: needs_clarification
+          then: ask_user
+        - when: has_more_units
+          then: plan_unit
+        - when: acceptance_still_red
+          then: plan_unit
+      default: verify
+  - verify:
+      fork:
+        compete: false
+        branches:
+          - tests:
+              do:
+                - run_tests:
+                    call: agent
+                    with:
+                      agent: ddd-developer
+                      prompt: Run the full test suite
+                    then: exit
+          - quality:
+              do:
+                - run_quality:
+                    call: agent
+                    with:
+                      agent: ddd-developer
+                      prompt: Run ruff and pylint checks
+                    then: exit
+      then: decide_docs
+  - decide_docs:
+      switch:
+        - when: docs_impacted
+          then: document
+      default: exit
+  - document:
+      call: agent
+      with:
+        agent: technical-writer
+        prompt: Update the documentation for the delivered feature
+      then: exit

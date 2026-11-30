@@ -17,6 +17,12 @@ INIT_FILES = [
     "rules/commits.md",
 ]
 
+PIPELINE_TEMPLATES = [
+    "pipelines/feature.yaml",
+    "pipelines/bugfix.yaml",
+    "pipelines/refactoring.yaml",
+]
+
 
 @given("каталог конфигурации агентов не содержит файлов конфигурации")
 def agents_dir_is_empty() -> None:
@@ -70,6 +76,23 @@ def rules_are_nested() -> None:
     assert (rules_dir / "commits.md").exists()
 
 
+@then("в каталоге конфигурации агентов созданы файлы пайплайнов feature, bugfix и refactoring")
+def pipeline_files_created() -> None:
+    for relative_path in PIPELINE_TEMPLATES:
+        assert (settings.agents_dir / relative_path).exists()
+
+
+@then("содержимое каждого файла пайплайна совпадает с содержимым соответствующего шаблона")
+def pipeline_files_match_templates() -> None:
+    for relative_path in PIPELINE_TEMPLATES:
+        generated = (settings.agents_dir / relative_path).read_text(encoding="utf-8")
+        resource = files("templates")
+        for part in relative_path.split("/"):
+            resource = resource / part
+        template = resource.read_text(encoding="utf-8")
+        assert generated == template
+
+
 @then("вывод команды сообщает о созданных файлах конфигурации")
 def report_lists_created(scenario_state: ScenarioState) -> None:
     assert "Initialized agent configs:" in scenario_state.command_output
@@ -102,6 +125,7 @@ def other_init_files_created() -> None:
         "rules/branches.md",
         "rules/code-style.md",
         "rules/commits.md",
+        *PIPELINE_TEMPLATES,
     ]:
         assert (settings.agents_dir / relative_path).exists()
 

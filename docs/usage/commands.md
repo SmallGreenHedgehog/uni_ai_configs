@@ -14,8 +14,11 @@
 - [`rules/branches.md`](config/agents/rules/branches.md) - правила создания ветвей и черновиков PR
 - [`rules/code-style.md`](config/agents/rules/code-style.md) - правила оформления кода
 - [`rules/commits.md`](config/agents/rules/commits.md) - правила оформления коммитов
+- [`pipelines/feature.yaml`](config/agents/pipelines/feature.yaml) - стартовый пайплайн разработки функциональности
+- [`pipelines/bugfix.yaml`](config/agents/pipelines/bugfix.yaml) - стартовый пайплайн исправления ошибки
+- [`pipelines/refactoring.yaml`](config/agents/pipelines/refactoring.yaml) - стартовый пайплайн рефакторинга
 
-Существующие файлы не перезаписываются. Команда выводит списки созданных и пропущенных файлов.
+Существующие файлы не перезаписываются. Команда выводит списки созданных и пропущенных файлов. Если roles.yaml уже настроен под проект, стартовые пайплайны копируются как обычные шаблоны: их нужно отредактировать или удалить под роли проекта, иначе build-uni-ai сообщит имя пайплайна, шага и неизвестного агента и завершится с кодом 1.
 
 Пример:
 
@@ -31,6 +34,8 @@
 - ZooCode
 - ClaudeAgent
 - OpenHands
+
+Пайплайны из каталога [`pipelines/`](config/agents/pipelines) проверяются при чтении конфигурации: pydantic проверяет документ и граф, а репозиторий - ссылки на роли. При ошибке проверки команда выводит сообщение с именем пайплайна и шага и завершается с кодом 1, не создавая нативные файлы. Формат пайплайнов описан в разделе [pipelines.md](../configuration/pipelines.md).
 
 Пример:
 

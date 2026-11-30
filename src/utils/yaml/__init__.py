@@ -1,1 +1,1 @@
-"""YAML rendering utilities."""
+"""YAML formatting utilities."""

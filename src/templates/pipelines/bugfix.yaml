@@ -1,0 +1,55 @@
+document:
+  dsl: "1.0.0"
+  namespace: uni-ai
+  name: bugfix
+  version: "0.1.0"
+  summary: Bugfix pipeline from reproduction to documentation
+do:
+  - reproduce:
+      switch:
+        - when: acceptance_reproduction
+          then: reproduce_acceptance
+        - when: integration_reproduction
+          then: reproduce_integration
+      default: reproduce_unit
+  - reproduce_acceptance:
+      call: agent
+      with:
+        agent: acceptance-qa-developer
+        prompt: Reproduce the bug with a failing acceptance test
+      then: fix
+  - reproduce_integration:
+      call: agent
+      with:
+        agent: acceptance-qa-developer
+        prompt: Reproduce the bug with a failing integration test
+      then: fix
+  - reproduce_unit:
+      call: agent
+      with:
+        agent: tdd-test-writer
+        prompt: Reproduce the bug with a failing unit test
+      then: fix
+  - fix:
+      call: agent
+      with:
+        agent: ddd-developer
+        prompt: Fix the bug until the reproduction test passes
+      then: verify
+  - verify:
+      call: agent
+      with:
+        agent: ddd-developer
+        prompt: Run the full test suite and quality checks
+      then: decide_docs
+  - decide_docs:
+      switch:
+        - when: docs_impacted
+          then: document
+      default: exit
+  - document:
+      call: agent
+      with:
+        agent: technical-writer
+        prompt: Update the documentation for the fixed behavior
+      then: exit

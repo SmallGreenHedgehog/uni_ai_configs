@@ -1,7 +1,8 @@
 import json
+from pathlib import Path
 
 from application.builders.base_config_builder import BaseConfigBuilder
-from entities import IgnoreEntry, Role, Rule
+from entities import IgnoreEntry, Pipeline, Role, Rule
 from utils.filesystem.directories import replace_dir
 from utils.yaml.values import quote_value_if_needed
 
@@ -11,18 +12,18 @@ class OpenHandsBuilder(BaseConfigBuilder):
 
     @property
     def _success_message(self) -> str:
-        message = "Built OpenHands config: .openhands/agents/, AGENTS.md, .openhands/hooks.json"
+        message = "Built OpenHands config: .openhands/agents/, AGENTS.md, .openhands/hooks.json, .openhands/skills/"
         return message
 
     def _build_roles(self, roles: list[Role]) -> None:
         agents_dir = self._root_dir / ".openhands" / "agents"
         replace_dir(agents_dir)
         for role in roles:
-            content = self.__render_agent(role)
+            content = self.__build_agent(role)
             (agents_dir / f"{role.slug}.md").write_text(content, encoding="utf-8")
 
     @staticmethod
-    def __render_agent(role: Role) -> str:
+    def __build_agent(role: Role) -> str:
         tool_lines = [f"  - {tool_name}" for tool_name in OpenHandsBuilder.__full_permission_tool_names]
         frontmatter = [
             "---",
@@ -50,7 +51,7 @@ class OpenHandsBuilder(BaseConfigBuilder):
                     "hooks": [
                         {
                             "type": "command",
-                            "command": self.__render_ignore_hook(ignore_entries),
+                            "command": self.__build_ignore_hook(ignore_entries),
                         }
                     ],
                 }
@@ -62,7 +63,7 @@ class OpenHandsBuilder(BaseConfigBuilder):
         hooks_path.write_text(content, encoding="utf-8")
 
     @staticmethod
-    def __render_ignore_hook(ignore_entries: list[IgnoreEntry]) -> str:
+    def __build_ignore_hook(ignore_entries: list[IgnoreEntry]) -> str:
         patterns = [entry.pattern for entry in ignore_entries]
         patterns_literal = json.dumps(patterns)
         command_parts = [
@@ -80,3 +81,23 @@ class OpenHandsBuilder(BaseConfigBuilder):
         ]
         command = "".join(command_parts)
         return command
+
+    @property
+    def _pipelines_dir(self) -> Path:
+        pipelines_dir = self._root_dir / ".openhands" / "skills"
+        return pipelines_dir
+
+    @property
+    def _pipeline_delegation_instruction(self) -> str:
+        instruction = (
+            "Delegate each call step to the named sub-agent with the task tool, "
+            "using the agent name exactly as shown in the Agent field. "
+            "Follow the step order and transitions exactly as described below."
+        )
+        return instruction
+
+    def _pipeline_frontmatter_entries(self, pipeline: Pipeline) -> list[str]:
+        description_entries = super()._pipeline_frontmatter_entries(pipeline)
+        name_entry = f"name: {quote_value_if_needed(f'pipeline-{pipeline.name}')}"
+        entries = [name_entry, *description_entries]
+        return entries
