@@ -115,7 +115,7 @@ class ClaudeAgentConfigFileClient(FileClient[dict]):
         return content
 
 
-class ClineAgentConfigFileClient(FileClient[dict]):
+class ClineSkillFileClient(FileClient[dict]):
     def read_metadata(self, path: Path) -> dict:
         content = path.read_text(encoding="utf-8")
         metadata, _ = self.__parse(content)
