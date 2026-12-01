@@ -8,6 +8,7 @@ from tests.acceptance.support.expectations import (
     extract_openhands_description,
     extract_roomodes_description,
 )
+from tests.acceptance.support.rules_source import read_directory_files
 from tests.utils.reflection import get_subclass_by_name
 
 
@@ -20,6 +21,14 @@ class AgentBuildSettings(ABC):
 
     def rules_dir(self, workspace: Path) -> Path:
         raise NotImplementedError
+
+    def role_rules_dir(self, workspace: Path, slug: str) -> Path:
+        raise NotImplementedError
+
+    def generated_rules_text(self, workspace: Path) -> str:
+        files = read_directory_files(self.rules_dir(workspace))
+        text = "\n\n".join(files.values())
+        return text
 
 
 class CodexBuildSettings(AgentBuildSettings):
@@ -35,6 +44,10 @@ class CodexBuildSettings(AgentBuildSettings):
         path = workspace / ".codexignore"
         return path
 
+    def generated_rules_text(self, workspace: Path) -> str:
+        text = (workspace / "AGENTS.md").read_text(encoding="utf-8")
+        return text
+
 
 class ZooCodeBuildSettings(AgentBuildSettings):
     def rendered_description(self, workspace: Path) -> str:
@@ -49,6 +62,20 @@ class ZooCodeBuildSettings(AgentBuildSettings):
     def rules_dir(self, workspace: Path) -> Path:
         rules_dir = workspace / ".roo" / "rules"
         return rules_dir
+
+    def role_rules_dir(self, workspace: Path, slug: str) -> Path:
+        rules_dir = workspace / ".roo" / f"rules-{slug}"
+        return rules_dir
+
+    def generated_rules_text(self, workspace: Path) -> str:
+        roo_dir = workspace / ".roo"
+        texts: list[str] = []
+        for rules_dir in sorted(roo_dir.glob("rules*")):
+            if rules_dir.is_dir():
+                files = read_directory_files(rules_dir)
+                texts.extend(files.values())
+        text = "\n\n".join(texts)
+        return text
 
 
 class ClaudeAgentBuildSettings(AgentBuildSettings):
@@ -93,6 +120,10 @@ class OpenHandsBuildSettings(AgentBuildSettings):
     def ignore_file_path(self, workspace: Path) -> Path:
         path = workspace / ".openhands" / "hooks.json"
         return path
+
+    def generated_rules_text(self, workspace: Path) -> str:
+        text = (workspace / "AGENTS.md").read_text(encoding="utf-8")
+        return text
 
 
 def get_agent_settings(builder: str) -> AgentBuildSettings:

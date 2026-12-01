@@ -12,11 +12,12 @@ from tests.acceptance.support.clients import (
     OpenHandsSubagentFileClient,
     YamlFileClient,
 )
+from tests.acceptance.support.context import ScenarioState
 
 
 @pytest.fixture
-def build_client() -> BuildClient:
-    client = BuildClient()
+def build_client(scenario_state: ScenarioState) -> BuildClient:
+    client = BuildClient(role_rules_fallback=scenario_state.role_rules_fallback_build_mode)
     return client
 
 
