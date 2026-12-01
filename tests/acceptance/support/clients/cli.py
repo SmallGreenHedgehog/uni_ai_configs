@@ -4,7 +4,6 @@ from abc import ABC, abstractmethod
 
 from cli.commands.build import BuildCommand
 from cli.commands.init import InitCommand
-from infrastructure.settings import settings
 
 
 class CliClient(ABC):
@@ -27,22 +26,19 @@ class BuildClient(CliClient):
     def _execute_command(self) -> None:
         mode = self.__role_rules_fallback
         if mode is None:
-            self.__execute_without_mode()
+            self.__execute_default_build()
         else:
-            self.__execute_with_mode(mode)
+            self.__execute_build_with_mode(mode)
 
     @staticmethod
-    def __execute_without_mode() -> None:
-        BuildCommand().run()
+    def __execute_default_build() -> None:
+        command = BuildCommand()
+        command.run()
 
     @staticmethod
-    def __execute_with_mode(mode: str) -> None:
-        previous_mode = settings.role_rules_fallback
-        try:
-            settings.role_rules_fallback = mode
-            BuildCommand().run()
-        finally:
-            settings.role_rules_fallback = previous_mode
+    def __execute_build_with_mode(mode: str) -> None:
+        command = BuildCommand(role_rules_fallback=mode)
+        command.run()
 
 
 class InitClient(CliClient):
