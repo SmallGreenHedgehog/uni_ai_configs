@@ -10,20 +10,20 @@ from tests.acceptance.support.agent_settings import get_agent_settings
 from tests.acceptance.support.context import ScenarioState
 from tests.acceptance.support.expectations import (
     build_merged_rules,
-    collect_mismatched_files,
-    collect_missing_contents,
-    collect_missing_filenames,
-    collect_present_contents,
-    collect_role_specific_contents,
-    collect_role_specific_filenames,
-    collect_role_specific_rules,
-    collect_rule_contents,
-    collect_rule_filenames,
+    extract_role_specific_filenames,
+    extract_rule_contents,
+    extract_rule_filenames,
+    find_mismatched_filenames,
+    find_missing_contents,
+    find_missing_filenames,
+    find_present_contents,
     find_role_slugs_with_filename,
     find_role_specific_rules_with_filename,
     find_roles_without_role_specific_rules,
     find_rule_by_filename,
     find_unique_role_specific_rule_filenames,
+    flatten_role_specific_contents,
+    flatten_role_specific_rules,
     render_agents_md,
 )
 from tests.acceptance.support.role_specific_rules import (
@@ -51,7 +51,7 @@ def config_contains_role_specific_rules(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     general_rules = read_general_rules(settings.agents_dir)
-    assert collect_rule_filenames(general_rules) == collect_rule_filenames(default_rules)
+    assert extract_rule_filenames(general_rules) == extract_rule_filenames(default_rules)
     write_role_specific_rules(settings.agents_dir, default_role_specific_rules)
     reset_config_mode(monkeypatch)
     scenario_state.role_specific_rules_merge_mode_build = None
@@ -64,8 +64,8 @@ def rules_layout_matches_source(
 ) -> None:
     general_rules = read_general_rules(settings.agents_dir)
     role_specific_rules = read_role_specific_rules(settings.agents_dir)
-    assert collect_rule_filenames(general_rules) == collect_rule_filenames(default_rules)
-    assert collect_role_specific_filenames(role_specific_rules) == collect_role_specific_filenames(
+    assert extract_rule_filenames(general_rules) == extract_rule_filenames(default_rules)
+    assert extract_role_specific_filenames(role_specific_rules) == extract_role_specific_filenames(
         default_role_specific_rules
     )
 
@@ -133,20 +133,20 @@ def build_result_matches_outcome(outcome: str, workspace: Path) -> None:
     role_specific_rules = read_role_specific_rules(settings.agents_dir)
     text = agent_settings.generated_rules_text(workspace)
     expected_outcome = RoleSpecificRulesOutcome.from_feature_text(outcome)
-    general_contents = collect_rule_contents(general_rules)
-    role_contents = collect_role_specific_contents(role_specific_rules)
-    assert collect_missing_contents(text, general_contents) == []
+    general_contents = extract_rule_contents(general_rules)
+    role_contents = flatten_role_specific_contents(role_specific_rules)
+    assert find_missing_contents(text, general_contents) == []
     if expected_outcome is RoleSpecificRulesOutcome.INCLUDED:
-        assert collect_missing_contents(text, role_contents) == []
+        assert find_missing_contents(text, role_contents) == []
     else:
-        assert collect_present_contents(text, role_contents) == []
+        assert find_present_contents(text, role_contents) == []
 
 
 @then(parsers.parse("каталог {rules_dir} содержит все общие правила из каталога конфигурации агентов"))
 def flat_rules_dir_contains_general_rules(rules_dir: str, workspace: Path) -> None:
     general_rules = read_general_rules(settings.agents_dir)
     files = read_directory_files(workspace / rules_dir)
-    assert collect_missing_filenames(files, general_rules) == []
+    assert find_missing_filenames(files, general_rules) == []
 
 
 @then("каждый общий файл правила сохраняет исходное имя файла и содержимое")
@@ -154,7 +154,7 @@ def flat_rules_dir_preserves_general_rules(workspace: Path) -> None:
     agent_settings = get_agent_settings(settings.builder)
     general_rules = read_general_rules(settings.agents_dir)
     files = read_directory_files(agent_settings.rules_dir(workspace))
-    assert collect_mismatched_files(files, general_rules) == []
+    assert find_mismatched_filenames(files, general_rules) == []
 
 
 @then(parsers.parse("каталог {rules_dir} не содержит подкаталогов"))
@@ -170,24 +170,24 @@ def flat_rules_dir_contains_merged_rules(rules_dir: str, workspace: Path) -> Non
     role_specific_rules = read_role_specific_rules(settings.agents_dir)
     merged_rules = build_merged_rules(general_rules, role_specific_rules)
     files = read_directory_files(workspace / rules_dir)
-    assert collect_mismatched_files(files, merged_rules) == []
+    assert find_mismatched_filenames(files, merged_rules) == []
 
 
 @then(parsers.parse("файлы правил уровня роли лежат в каталоге {rules_dir} без подкаталогов"))
 def flat_rules_dir_keeps_role_specific_rules_flat(rules_dir: str, workspace: Path) -> None:
     role_specific_rules = read_role_specific_rules(settings.agents_dir)
-    all_role_specific_rules = collect_role_specific_rules(role_specific_rules)
+    all_role_specific_rules = flatten_role_specific_rules(role_specific_rules)
     files = read_directory_files(workspace / rules_dir)
-    assert collect_missing_filenames(files, all_role_specific_rules) == []
+    assert find_missing_filenames(files, all_role_specific_rules) == []
 
 
 @then("содержимое каждого файла правила уровня роли сохранено без изменений")
 def flat_rules_dir_preserves_role_specific_rules(workspace: Path) -> None:
     agent_settings = get_agent_settings(settings.builder)
     role_specific_rules = read_role_specific_rules(settings.agents_dir)
-    all_role_specific_rules = collect_role_specific_rules(role_specific_rules)
+    all_role_specific_rules = flatten_role_specific_rules(role_specific_rules)
     files = read_directory_files(agent_settings.rules_dir(workspace))
-    assert collect_mismatched_files(files, all_role_specific_rules) == []
+    assert find_mismatched_filenames(files, all_role_specific_rules) == []
 
 
 @then("имя файла правила уровня роли сохраняется, если оно не совпадает с именем другого правила")
@@ -233,8 +233,8 @@ def generated_text_lacks_role_specific_rule(workspace: Path, scenario_state: Sce
         scenario_state.role_specific_rule_filename,
     )
     text = agent_settings.generated_rules_text(workspace)
-    role_contents = collect_rule_contents(matching_rules)
-    assert collect_present_contents(text, role_contents) == []
+    role_contents = extract_rule_contents(matching_rules)
+    assert find_present_contents(text, role_contents) == []
 
 
 @then(parsers.parse("каталог {rules_dir} содержит правила уровня каждой роли"))
@@ -244,7 +244,7 @@ def flat_rules_dir_contains_rules_of_every_role(rules_dir: str, workspace: Path)
     missing_roles = [
         slug
         for slug, rules_for_role in role_specific_rules.items()
-        if collect_mismatched_files(files, rules_for_role)
+        if find_mismatched_filenames(files, rules_for_role)
     ]
     assert missing_roles == []
 
@@ -261,9 +261,9 @@ def build_creates_no_role_specific_rule_directories(workspace: Path) -> None:
 def flat_rules_dir_contains_only_general_rules(rules_dir: str, workspace: Path) -> None:
     general_rules = read_general_rules(settings.agents_dir)
     files = read_directory_files(workspace / rules_dir)
-    expected_filenames = sorted(collect_rule_filenames(general_rules))
+    expected_filenames = sorted(extract_rule_filenames(general_rules))
     assert sorted(files) == expected_filenames
-    assert collect_mismatched_files(files, general_rules) == []
+    assert find_mismatched_filenames(files, general_rules) == []
 
 
 @then(parsers.parse("файлы правил уровня роли отсутствуют в каталоге {rules_dir}"))
@@ -271,8 +271,8 @@ def flat_rules_dir_lacks_role_specific_rules(rules_dir: str, workspace: Path) ->
     role_specific_rules = read_role_specific_rules(settings.agents_dir)
     files = read_directory_files(workspace / rules_dir)
     text = "\n\n".join(files.values())
-    role_contents = collect_role_specific_contents(role_specific_rules)
-    assert collect_present_contents(text, role_contents) == []
+    role_contents = flatten_role_specific_contents(role_specific_rules)
+    assert find_present_contents(text, role_contents) == []
 
 
 @then(parsers.parse("каталог {rules_dir} содержит правила уровня роли вместе с общими правилами"))
@@ -281,7 +281,7 @@ def flat_rules_dir_contains_general_and_role_specific_rules(rules_dir: str, work
     role_specific_rules = read_role_specific_rules(settings.agents_dir)
     merged_rules = build_merged_rules(general_rules, role_specific_rules)
     files = read_directory_files(workspace / rules_dir)
-    assert collect_mismatched_files(files, merged_rules) == []
+    assert find_mismatched_filenames(files, merged_rules) == []
 
 
 @then("файл содержит все общие правила, объединённые пустой строкой, с завершающим переводом строки")
@@ -300,8 +300,8 @@ def agents_md_contains_merged_rules(workspace: Path) -> None:
     role_specific_rules = read_role_specific_rules(settings.agents_dir)
     merged_rules = build_merged_rules(general_rules, role_specific_rules)
     text = agent_settings.generated_rules_text(workspace)
-    merged_contents = collect_rule_contents(merged_rules)
-    assert collect_missing_contents(text, merged_contents) == []
+    merged_contents = extract_rule_contents(merged_rules)
+    assert find_missing_contents(text, merged_contents) == []
 
 
 @then("правила уровня роли идут в общем файле без выделения в отдельный подкаталог")
@@ -309,8 +309,8 @@ def agents_md_keeps_role_specific_rules_inline(workspace: Path) -> None:
     agent_settings = get_agent_settings(settings.builder)
     role_specific_rules = read_role_specific_rules(settings.agents_dir)
     text = agent_settings.generated_rules_text(workspace)
-    role_contents = collect_role_specific_contents(role_specific_rules)
-    assert collect_missing_contents(text, role_contents) == []
+    role_contents = flatten_role_specific_contents(role_specific_rules)
+    assert find_missing_contents(text, role_contents) == []
 
 
 @then("файл AGENTS.md содержит содержимое общего правила с этим именем")
@@ -335,8 +335,8 @@ def agents_md_lacks_role_specific_rule(workspace: Path, scenario_state: Scenario
         scenario_state.role_specific_rule_filename,
     )
     text = agent_settings.generated_rules_text(workspace)
-    role_contents = collect_rule_contents(matching_rules)
-    assert collect_present_contents(text, role_contents) == []
+    role_contents = extract_rule_contents(matching_rules)
+    assert find_present_contents(text, role_contents) == []
 
 
 @then("файл AGENTS.md содержит правила уровня каждой роли")
@@ -344,8 +344,8 @@ def agents_md_contains_rules_of_every_role(workspace: Path) -> None:
     agent_settings = get_agent_settings(settings.builder)
     role_specific_rules = read_role_specific_rules(settings.agents_dir)
     text = agent_settings.generated_rules_text(workspace)
-    role_contents = collect_role_specific_contents(role_specific_rules)
-    assert collect_missing_contents(text, role_contents) == []
+    role_contents = flatten_role_specific_contents(role_specific_rules)
+    assert find_missing_contents(text, role_contents) == []
 
 
 @then("файл AGENTS.md содержит только общие правила")
@@ -361,8 +361,8 @@ def agents_md_lacks_role_specific_contents(workspace: Path) -> None:
     agent_settings = get_agent_settings(settings.builder)
     role_specific_rules = read_role_specific_rules(settings.agents_dir)
     text = agent_settings.generated_rules_text(workspace)
-    role_contents = collect_role_specific_contents(role_specific_rules)
-    assert collect_present_contents(text, role_contents) == []
+    role_contents = flatten_role_specific_contents(role_specific_rules)
+    assert find_present_contents(text, role_contents) == []
 
 
 @then("файл AGENTS.md содержит правила уровня роли вместе с общими правилами")
@@ -372,8 +372,8 @@ def agents_md_contains_general_and_role_specific_rules(workspace: Path) -> None:
     role_specific_rules = read_role_specific_rules(settings.agents_dir)
     merged_rules = build_merged_rules(general_rules, role_specific_rules)
     text = agent_settings.generated_rules_text(workspace)
-    merged_contents = collect_rule_contents(merged_rules)
-    assert collect_missing_contents(text, merged_contents) == []
+    merged_contents = extract_rule_contents(merged_rules)
+    assert find_missing_contents(text, merged_contents) == []
 
 
 @then("каталог .roo/rules содержит все общие правила из корня каталога rules")
@@ -381,7 +381,7 @@ def zoocode_rules_dir_contains_general_rules(workspace: Path) -> None:
     agent_settings = get_agent_settings(settings.builder)
     general_rules = read_general_rules(settings.agents_dir)
     files = read_directory_files(agent_settings.rules_dir(workspace))
-    assert collect_missing_filenames(files, general_rules) == []
+    assert find_missing_filenames(files, general_rules) == []
 
 
 @then("каталог .roo/rules не содержит правил уровня роли")
@@ -390,8 +390,8 @@ def zoocode_rules_dir_lacks_role_specific_rules(workspace: Path) -> None:
     role_specific_rules = read_role_specific_rules(settings.agents_dir)
     files = read_directory_files(agent_settings.rules_dir(workspace))
     text = "\n\n".join(files.values())
-    role_contents = collect_role_specific_contents(role_specific_rules)
-    assert collect_present_contents(text, role_contents) == []
+    role_contents = flatten_role_specific_contents(role_specific_rules)
+    assert find_present_contents(text, role_contents) == []
 
 
 @then("для каждой роли с правилами уровня роли существует каталог .roo/rules-<slug>")
@@ -413,9 +413,9 @@ def zoocode_role_specific_rules_dirs_contain_own_rules(workspace: Path) -> None:
     for slug, rules_for_role in role_specific_rules.items():
         role_specific_rules_dir = agent_settings.role_specific_rules_dir(workspace, slug)
         files = read_directory_files(role_specific_rules_dir)
-        expected_filenames = sorted(collect_rule_filenames(rules_for_role))
+        expected_filenames = sorted(extract_rule_filenames(rules_for_role))
         assert sorted(files) == expected_filenames
-        assert collect_mismatched_files(files, rules_for_role) == []
+        assert find_mismatched_filenames(files, rules_for_role) == []
 
 
 @then("каждый файл правила уровня роли сохраняет исходное имя файла и содержимое")
@@ -425,7 +425,7 @@ def zoocode_role_specific_rules_preserve_files(workspace: Path) -> None:
     for slug, rules_for_role in role_specific_rules.items():
         role_specific_rules_dir = agent_settings.role_specific_rules_dir(workspace, slug)
         files = read_directory_files(role_specific_rules_dir)
-        assert collect_mismatched_files(files, rules_for_role) == []
+        assert find_mismatched_filenames(files, rules_for_role) == []
 
 
 @then("каталог .roo/rules-<slug> каждой из этих ролей содержит файл с этим именем")
@@ -469,8 +469,8 @@ def zoocode_role_specific_rules_dirs_lack_foreign_rules(workspace: Path) -> None
         }
         files = read_directory_files(agent_settings.role_specific_rules_dir(workspace, slug))
         text = "\n\n".join(files.values())
-        other_contents = collect_role_specific_contents(other_rules)
-        assert collect_present_contents(text, other_contents) == []
+        other_contents = flatten_role_specific_contents(other_rules)
+        assert find_present_contents(text, other_contents) == []
 
 
 @then("каталог .roo/rules-<slug> для роли без правил уровня роли отсутствует")
@@ -489,4 +489,4 @@ def zoocode_rules_dir_matches_general_rules(workspace: Path) -> None:
     agent_settings = get_agent_settings(settings.builder)
     general_rules = read_general_rules(settings.agents_dir)
     files = read_directory_files(agent_settings.rules_dir(workspace))
-    assert collect_mismatched_files(files, general_rules) == []
+    assert find_mismatched_filenames(files, general_rules) == []
