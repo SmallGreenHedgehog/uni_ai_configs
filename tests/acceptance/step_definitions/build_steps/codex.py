@@ -6,8 +6,9 @@ from pytest_bdd import given, parsers, then, when
 from infrastructure.repositories import MarkdownRulesRepository, YamlRolesRepository
 from infrastructure.settings import settings
 from tests.acceptance.support.context import ScenarioState
-from tests.acceptance.support.expectations import build_codex_prompt
+from tests.acceptance.support.expectations import build_codex_prompt, build_merged_rules
 from tests.acceptance.support.factories import RoleFactory
+from tests.acceptance.support.rules_source import read_general_rules, read_role_specific_rules
 
 
 @given("сборщик настроен на Codex")
@@ -94,7 +95,9 @@ def codex_rules_joined(workspace: Path, markdown_file_client) -> None:
 
 @then("содержимое правил в AGENTS.md идёт в алфавитном порядке имён исходных файлов")
 def codex_rules_alphabetical(workspace: Path, markdown_file_client) -> None:
-    rules = MarkdownRulesRepository(settings.agents_dir).get_rules()
+    general_rules = read_general_rules(settings.agents_dir)
+    role_specific_rules = read_role_specific_rules(settings.agents_dir)
+    rules = build_merged_rules(general_rules, role_specific_rules)
     content = markdown_file_client.read(workspace / "AGENTS.md")
     positions = [content.index(rule.content.rstrip()) for rule in rules]
     assert positions == sorted(positions)
