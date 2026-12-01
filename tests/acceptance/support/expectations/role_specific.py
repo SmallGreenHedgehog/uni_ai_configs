@@ -30,7 +30,7 @@ def extract_role_specific_filenames(role_specific_rules: dict[str, list[Rule]]) 
     return filenames_by_slug
 
 
-def flatten_role_specific_rules(role_specific_rules: dict[str, list[Rule]]) -> list[Rule]:
+def combine_role_specific_rules(role_specific_rules: dict[str, list[Rule]]) -> list[Rule]:
     rules = [rule for rules_for_role in role_specific_rules.values() for rule in rules_for_role]
     return rules
 
@@ -40,8 +40,8 @@ def extract_rule_contents(rules: list[Rule]) -> list[str]:
     return contents
 
 
-def flatten_role_specific_contents(role_specific_rules: dict[str, list[Rule]]) -> list[str]:
-    contents = extract_rule_contents(flatten_role_specific_rules(role_specific_rules))
+def combine_role_specific_contents(role_specific_rules: dict[str, list[Rule]]) -> list[str]:
+    contents = extract_rule_contents(combine_role_specific_rules(role_specific_rules))
     return contents
 
 
@@ -108,7 +108,7 @@ def find_unique_role_specific_rule_filenames(
     role_specific_rules: dict[str, list[Rule]],
 ) -> list[str]:
     general_filenames = set(extract_rule_filenames(general_rules))
-    role_filenames = extract_rule_filenames(flatten_role_specific_rules(role_specific_rules))
+    role_filenames = extract_rule_filenames(combine_role_specific_rules(role_specific_rules))
     unique_filenames = [
         filename
         for filename in role_filenames

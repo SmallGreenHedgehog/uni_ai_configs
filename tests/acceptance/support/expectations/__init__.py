@@ -18,6 +18,8 @@ from tests.acceptance.support.expectations.openhands import (
 )
 from tests.acceptance.support.expectations.role_specific import (
     build_merged_rules,
+    combine_role_specific_contents,
+    combine_role_specific_rules,
     extract_role_specific_filenames,
     extract_rule_contents,
     extract_rule_filenames,
@@ -30,8 +32,6 @@ from tests.acceptance.support.expectations.role_specific import (
     find_roles_without_role_specific_rules,
     find_rule_by_filename,
     find_unique_role_specific_rule_filenames,
-    flatten_role_specific_contents,
-    flatten_role_specific_rules,
     render_agents_md,
 )
 from tests.acceptance.support.expectations.roomodes import (
@@ -53,9 +53,9 @@ __all__ = [
     "find_missing_contents",
     "find_missing_filenames",
     "find_present_contents",
-    "flatten_role_specific_contents",
+    "combine_role_specific_contents",
     "extract_role_specific_filenames",
-    "flatten_role_specific_rules",
+    "combine_role_specific_rules",
     "extract_rule_contents",
     "extract_rule_filenames",
     "extract_claude_description",
