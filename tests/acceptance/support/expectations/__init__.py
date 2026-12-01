@@ -27,11 +27,11 @@ from tests.acceptance.support.expectations.role_specific import (
     collect_role_specific_rules,
     collect_rule_contents,
     collect_rule_filenames,
-    find_role_rules_with_filename,
     find_role_slugs_with_filename,
+    find_role_specific_rules_with_filename,
     find_roles_without_role_specific_rules,
     find_rule_by_filename,
-    find_unique_role_rule_filenames,
+    find_unique_role_specific_rule_filenames,
     render_agents_md,
 )
 from tests.acceptance.support.expectations.roomodes import (
@@ -64,10 +64,10 @@ __all__ = [
     "extract_openhands_hook_commands",
     "extract_roomodes_description",
     "extract_roomodes_instruction_lines",
-    "find_role_rules_with_filename",
+    "find_role_specific_rules_with_filename",
     "find_role_slugs_with_filename",
     "find_roles_without_role_specific_rules",
     "find_rule_by_filename",
-    "find_unique_role_rule_filenames",
+    "find_unique_role_specific_rule_filenames",
     "render_agents_md",
 ]

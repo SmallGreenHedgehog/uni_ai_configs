@@ -22,7 +22,7 @@ class AgentBuildSettings(ABC):
     def rules_dir(self, workspace: Path) -> Path:
         raise NotImplementedError
 
-    def role_rules_dir(self, workspace: Path, slug: str) -> Path:
+    def role_specific_rules_dir(self, workspace: Path, slug: str) -> Path:
         raise NotImplementedError
 
     def generated_rules_text(self, workspace: Path) -> str:
@@ -63,7 +63,7 @@ class ZooCodeBuildSettings(AgentBuildSettings):
         rules_dir = workspace / ".roo" / "rules"
         return rules_dir
 
-    def role_rules_dir(self, workspace: Path, slug: str) -> Path:
+    def role_specific_rules_dir(self, workspace: Path, slug: str) -> Path:
         rules_dir = workspace / ".roo" / f"rules-{slug}"
         return rules_dir
 

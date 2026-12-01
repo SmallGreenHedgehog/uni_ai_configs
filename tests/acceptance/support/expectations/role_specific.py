@@ -31,7 +31,7 @@ def collect_role_specific_filenames(role_specific_rules: dict[str, list[Rule]]) 
 
 
 def collect_role_specific_rules(role_specific_rules: dict[str, list[Rule]]) -> list[Rule]:
-    rules = [rule for role_rules in role_specific_rules.values() for rule in role_rules]
+    rules = [rule for rules_for_role in role_specific_rules.values() for rule in rules_for_role]
     return rules
 
 
@@ -70,14 +70,14 @@ def find_rule_by_filename(rules: list[Rule], filename: str) -> Rule | None:
     return found
 
 
-def find_role_rules_with_filename(
+def find_role_specific_rules_with_filename(
     role_specific_rules: dict[str, list[Rule]],
     filename: str,
 ) -> list[Rule]:
     rules = [
         rule
-        for role_rules in role_specific_rules.values()
-        for rule in role_rules
+        for rules_for_role in role_specific_rules.values()
+        for rule in rules_for_role
         if rule.filename == filename
     ]
     return rules
@@ -89,8 +89,8 @@ def find_role_slugs_with_filename(
 ) -> list[str]:
     slugs = [
         slug
-        for slug, role_rules in role_specific_rules.items()
-        if any(rule.filename == filename for rule in role_rules)
+        for slug, rules_for_role in role_specific_rules.items()
+        if any(rule.filename == filename for rule in rules_for_role)
     ]
     return slugs
 
@@ -103,7 +103,7 @@ def find_roles_without_role_specific_rules(
     return slugs
 
 
-def find_unique_role_rule_filenames(
+def find_unique_role_specific_rule_filenames(
     general_rules: list[Rule],
     role_specific_rules: dict[str, list[Rule]],
 ) -> list[str]:

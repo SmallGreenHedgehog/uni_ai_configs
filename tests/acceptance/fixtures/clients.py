@@ -17,7 +17,7 @@ from tests.acceptance.support.context import ScenarioState
 
 @pytest.fixture
 def build_client(scenario_state: ScenarioState) -> BuildClient:
-    client = BuildClient(role_rules_fallback=scenario_state.role_rules_fallback_build_mode)
+    client = BuildClient(role_specific_rules_merge_mode=scenario_state.role_specific_rules_merge_mode_build)
     return client
 
 

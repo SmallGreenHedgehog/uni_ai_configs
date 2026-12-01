@@ -20,11 +20,11 @@ class CliClient(ABC):
 
 
 class BuildClient(CliClient):
-    def __init__(self, role_rules_fallback: str | None = None) -> None:
-        self.__role_rules_fallback = role_rules_fallback
+    def __init__(self, role_specific_rules_merge_mode: str | None = None) -> None:
+        self.__role_specific_rules_merge_mode = role_specific_rules_merge_mode
 
     def _execute_command(self) -> None:
-        mode = self.__role_rules_fallback
+        mode = self.__role_specific_rules_merge_mode
         if mode is None:
             self.__execute_default_build()
         else:
@@ -37,7 +37,7 @@ class BuildClient(CliClient):
 
     @staticmethod
     def __execute_build_with_mode(mode: str) -> None:
-        command = BuildCommand(role_rules_fallback=mode)
+        command = BuildCommand(role_specific_rules_merge_mode=mode)
         command.run()
 
 

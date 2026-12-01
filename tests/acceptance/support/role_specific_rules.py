@@ -60,14 +60,14 @@ def resolve_builder_name(feature_name: str) -> str:
 
 
 def apply_config_mode(monkeypatch: pytest.MonkeyPatch, mode: RoleSpecificRulesMode) -> None:
-    monkeypatch.setattr(settings, "role_rules_fallback", mode.value)
+    monkeypatch.setattr(settings, "role_specific_rules_merge_mode", mode.value)
 
 
 def reset_config_mode(monkeypatch: pytest.MonkeyPatch) -> str | None:
     model_fields = type(settings).model_fields
-    field = model_fields.get("role_rules_fallback")
+    field = model_fields.get("role_specific_rules_merge_mode")
     applied_default: str | None = None
     if field is not None:
         applied_default = field.default
-        monkeypatch.setattr(settings, "role_rules_fallback", applied_default)
+        monkeypatch.setattr(settings, "role_specific_rules_merge_mode", applied_default)
     return applied_default
