@@ -23,5 +23,10 @@ class Settings(BaseSettings):
         validation_alias="UNI_BUILDER",
     )
 
+    role_specific_rules_merge_mode: Literal["merge", "skip"] = Field(
+        default="merge",
+        validation_alias="UNI_ROLE_SPECIFIC_RULES_MERGE_MODE",
+    )
+
 
 settings = Settings()

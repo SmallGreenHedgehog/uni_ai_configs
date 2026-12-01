@@ -1,6 +1,7 @@
+import shutil
+
 from application.builders.base_config_builder import BaseConfigBuilder
 from entities import IgnoreEntry, Role, Rule
-from utils.filesystem.directories import replace_dir
 from utils.yaml.values import quote_value_if_needed
 
 
@@ -42,11 +43,23 @@ class ZooCodeBuilder(BaseConfigBuilder):
                 lines.append("")
         return lines
 
-    def _build_rules(self, rules: list[Rule]) -> None:
+    def _build_rules(self, rules: list[Rule], role_specific_rules: dict[str, list[Rule]]) -> None:
+        self.__build_general_rules(rules)
+        self.__build_role_specific_rules(role_specific_rules)
+
+    def __build_general_rules(self, rules: list[Rule]) -> None:
         rules_dir = self._root_dir / ".roo" / "rules"
-        replace_dir(rules_dir)
-        for rule in rules:
-            (rules_dir / rule.filename).write_text(rule.content, encoding="utf-8")
+        self._write_rules(rules, rules_dir)
+
+    def __build_role_specific_rules(self, role_specific_rules: dict[str, list[Rule]]) -> None:
+        roo_dir = self._root_dir / ".roo"
+        for stale_dir in roo_dir.glob("rules-*"):
+            if stale_dir.is_dir():
+                shutil.rmtree(stale_dir)
+        for slug, rules in role_specific_rules.items():
+            if rules:
+                rules_dir = roo_dir / f"rules-{slug}"
+                self._write_rules(rules, rules_dir)
 
     def _build_ignore(self, ignore_entries: list[IgnoreEntry]) -> None:
         content = "".join(f"{entry.pattern}\n" for entry in ignore_entries)
