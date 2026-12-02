@@ -1,5 +1,5 @@
 from application.builders.base_config_builder import BaseConfigBuilder
-from entities import IgnoreEntry, Role, Rule
+from entities import IgnoreEntry, Role, RuleSets
 
 
 class CodexBuilder(BaseConfigBuilder):
@@ -37,8 +37,8 @@ class CodexBuilder(BaseConfigBuilder):
         escaped = value.replace("\\", "\\\\")
         return f'"""{escaped}"""'
 
-    def _build_rules(self, rules: list[Rule]) -> None:
-        sections = [rule.content.rstrip() for rule in rules]
+    def _build_rules(self, rule_sets: RuleSets) -> None:
+        sections = [rule.content.rstrip() for rule in rule_sets.resolved]
         content = "\n\n".join(sections) + "\n"
         (self._root_dir / "AGENTS.md").write_text(content, encoding="utf-8")
 
