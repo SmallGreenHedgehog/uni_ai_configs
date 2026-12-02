@@ -65,6 +65,7 @@ load-plugins = [
     "lint.code_style.method_order_checker",
     "lint.code_style.single_return_checker",
     "lint.architecture.layer_dependency_checker",
+    "lint.architecture.subclass_implementation_dependency_checker",
 ]
 source-roots = ["."]
 init-hook = 'import sys; sys.path.insert(0, "."); sys.path.insert(0, "src")'

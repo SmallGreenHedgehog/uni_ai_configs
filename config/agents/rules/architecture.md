@@ -37,6 +37,14 @@ Dependency rules:
 - The domain layer must not depend on anything
 - The application layer must not depend on infrastructure
 
+SOLID:
+- Follow SOLID principles when designing classes and their dependencies
+
+Inheritance:
+- A concrete base-class method must be invoked by the base class itself
+- A method invoked only by subclasses must move into the base class invocation flow or become abstract
+- A subclass must depend on the base class contract, not on its implementation details
+
 Package exports:
 - In __init__.py, re-export nested classes only when they are used outside the package
 
