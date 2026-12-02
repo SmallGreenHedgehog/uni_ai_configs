@@ -56,6 +56,7 @@
 В файле `.env` задаются:
 - [`UNI_AGENTS_PATH`](src/infrastructure/settings.py:18) - путь к каталогу с исходными конфигами (по умолчанию [`config/agents`](config/agents))
 - [`UNI_BUILDER`](src/infrastructure/settings.py:23) - сборщик: Codex, ZooCode, ClaudeAgent, Cline или OpenHands (по умолчанию ZooCode)
+- [`UNI_ROLE_SPECIFIC_RULES_MERGE_MODE`](src/infrastructure/settings.py:26) - режим обработки правил уровня роли: Merge или Skip (по умолчанию Merge)
 
 Через [`UNI_AGENTS_PATH`](src/infrastructure/settings.py:18) можно указать другой каталог, если стандартный [`config/agents`](config/agents) не подходит. Путь может быть относительным (разрешается от корня проекта, где выполняется команда) или абсолютным.
 

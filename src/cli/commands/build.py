@@ -53,6 +53,7 @@ class BuildCommand(AgentConfigCommand):
             roles_repository=roles_repository,
             rules_repository=rules_repository,
             ignore_repository=ignore_repository,
+            role_specific_rules_merge_mode=settings.role_specific_rules_merge_mode,
         )
         return builder
 

@@ -31,6 +31,7 @@
 |---|---|---|---|
 | [`UNI_AGENTS_PATH`](src/infrastructure/settings.py:18) | путь к каталогу с исходными конфигами | [`config/agents`](config/agents) | относительный или абсолютный путь |
 | [`UNI_BUILDER`](src/infrastructure/settings.py:23) | сборщик конфигурации | ZooCode | Codex, ZooCode, ClaudeAgent, Cline, OpenHands |
+| [`UNI_ROLE_SPECIFIC_RULES_MERGE_MODE`](src/infrastructure/settings.py:26) | режим обработки правил уровня роли | Merge | Merge, Skip |
 
 Относительный путь [`UNI_AGENTS_PATH`](src/infrastructure/settings.py:18) разрешается от корня проекта, в котором выполняется команда. Допускается абсолютный путь.
 

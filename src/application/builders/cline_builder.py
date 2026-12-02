@@ -1,6 +1,7 @@
 from application.builders.base_config_builder import BaseConfigBuilder
-from entities import IgnoreEntry, Role, Rule
+from entities import IgnoreEntry, Role, RuleSets
 from utils.filesystem.directories import replace_dir
+from utils.filesystem.rules import replace_rule_files
 from utils.yaml.values import quote_value_if_needed
 
 
@@ -38,11 +39,9 @@ class ClineBuilder(BaseConfigBuilder):
         content = "\n".join(frontmatter) + body + "\n"
         return content
 
-    def _build_rules(self, rules: list[Rule]) -> None:
+    def _build_rules(self, rule_sets: RuleSets) -> None:
         rules_dir = self._root_dir / ".cline" / "rules"
-        replace_dir(rules_dir)
-        for rule in rules:
-            (rules_dir / rule.filename).write_text(rule.content, encoding="utf-8")
+        replace_rule_files(rule_sets.resolved, rules_dir)
 
     def _build_ignore(self, ignore_entries: list[IgnoreEntry]) -> None:
         content = "".join(f"{entry.pattern}\n" for entry in ignore_entries)

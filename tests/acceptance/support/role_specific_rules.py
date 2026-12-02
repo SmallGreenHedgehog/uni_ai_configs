@@ -7,8 +7,8 @@ from infrastructure.settings import settings
 
 
 class RoleSpecificRulesMode(Enum):
-    MERGE = "merge"
-    SKIP = "skip"
+    MERGE = "Merge"
+    SKIP = "Skip"
 
     @classmethod
     def from_feature_name(cls, feature_name: str) -> Self:
