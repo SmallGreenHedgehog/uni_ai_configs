@@ -2,6 +2,8 @@ import shutil
 from pathlib import Path
 
 from application.builders.base_config_builder import BaseConfigBuilder
+from application.builders.rule_sets import RuleSets
+from application.builders.rules_writer import RulesWriter
 from entities import IgnoreEntry, Role, Rule
 from utils.yaml.values import quote_value_if_needed
 
@@ -44,35 +46,31 @@ class ZooCodeBuilder(BaseConfigBuilder):
                 lines.append("")
         return lines
 
-    def _build_rules(self, rules: list[Rule], role_specific_rules: dict[str, list[Rule]]) -> None:
-        self.__build_general_rules(rules)
-        self.__build_role_specific_rules(role_specific_rules)
+    def _build_rules(self, rule_sets: RuleSets) -> None:
+        self.__build_general_rules(rule_sets.general)
+        self.__build_role_specific_rules(rule_sets.role_specific)
 
     def __build_general_rules(self, rules: list[Rule]) -> None:
         rules_dir = self._root_dir / ".roo" / "rules"
-        self._write_rules(rules, rules_dir)
+        RulesWriter.write_directory(rules, rules_dir)
 
     def __build_role_specific_rules(self, role_specific_rules: dict[str, list[Rule]]) -> None:
-        roles = self._roles_repository.get_roles()
-        role_slugs = [role.slug for role in roles]
         roo_dir = self._root_dir / ".roo"
-        self.__remove_stale_rule_dirs(roo_dir, role_slugs, role_specific_rules)
-        for slug in role_slugs:
-            rules = role_specific_rules.get(slug)
+        self.__remove_stale_rule_dirs(roo_dir, role_specific_rules)
+        for slug, rules in role_specific_rules.items():
             if rules:
                 rules_dir = roo_dir / f"rules-{slug}"
-                self._write_rules(rules, rules_dir)
+                RulesWriter.write_directory(rules, rules_dir)
 
     @staticmethod
     def __remove_stale_rule_dirs(
         roo_dir: Path,
-        role_slugs: list[str],
         role_specific_rules: dict[str, list[Rule]],
     ) -> None:
         if not roo_dir.is_symlink():
-            for slug in role_slugs:
+            for slug, rules in role_specific_rules.items():
                 stale_dir = roo_dir / f"rules-{slug}"
-                if stale_dir.is_dir() and not role_specific_rules.get(slug):
+                if stale_dir.is_dir() and not rules:
                     shutil.rmtree(stale_dir)
 
     def _build_ignore(self, ignore_entries: list[IgnoreEntry]) -> None:

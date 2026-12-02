@@ -1,5 +1,8 @@
 from application.builders.base_config_builder import BaseConfigBuilder
-from entities import IgnoreEntry, Role, Rule
+from application.builders.markdown_document import MarkdownDocument
+from application.builders.rule_sets import RuleSets
+from application.builders.rules_writer import RulesWriter
+from entities import IgnoreEntry, Role
 from utils.filesystem.directories import replace_dir
 
 
@@ -24,15 +27,15 @@ class ClineBuilder(BaseConfigBuilder):
         skill_name = f"{index:02d}-{role.slug}"
         return skill_name
 
-    def __render_skill(self, role: Role, skill_name: str) -> str:
+    @staticmethod
+    def __render_skill(role: Role, skill_name: str) -> str:
         body = f"{role.role_definition}\n\n{role.when_to_use}\n\n{role.custom_instructions}"
-        content = self._render_document(skill_name, role.description, body)
+        content = MarkdownDocument.with_frontmatter(skill_name, role.description, body)
         return content
 
-    def _build_rules(self, rules: list[Rule], role_specific_rules: dict[str, list[Rule]]) -> None:
-        resolved_rules = self._resolve_rules(rules, role_specific_rules)
+    def _build_rules(self, rule_sets: RuleSets) -> None:
         rules_dir = self._root_dir / ".cline" / "rules"
-        self._write_rules(resolved_rules, rules_dir)
+        RulesWriter.write_directory(rule_sets.resolved, rules_dir)
 
     def _build_ignore(self, ignore_entries: list[IgnoreEntry]) -> None:
         content = "".join(f"{entry.pattern}\n" for entry in ignore_entries)
