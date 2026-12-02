@@ -30,9 +30,15 @@ class BaseConfigBuilder(ABC):
         roles = self._roles_repository.get_roles()
         self._build_roles(roles)
 
+        role_slugs = {role.slug for role in roles}
         rules = self._rules_repository.get_rules()
         role_specific_rules = self._rules_repository.get_role_specific_rules()
-        self._build_rules(rules, role_specific_rules)
+        known_role_specific_rules = {
+            slug: rules_for_role
+            for slug, rules_for_role in role_specific_rules.items()
+            if slug in role_slugs
+        }
+        self._build_rules(rules, known_role_specific_rules)
 
         ignore_entries = self._ignore_repository.get_ignore_entries()
         self._build_ignore(ignore_entries)
@@ -45,7 +51,7 @@ class BaseConfigBuilder(ABC):
         rules: list[Rule],
         role_specific_rules: dict[str, list[Rule]],
     ) -> list[Rule]:
-        if self._role_specific_rules_merge_mode == "skip":
+        if self._role_specific_rules_merge_mode == "Skip":
             resolved_rules = list(rules)
         else:
             merged_rules: dict[str, Rule] = {rule.filename: rule for rule in rules}

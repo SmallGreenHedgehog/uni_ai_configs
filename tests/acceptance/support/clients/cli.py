@@ -4,6 +4,7 @@ from abc import ABC, abstractmethod
 
 from cli.commands.build import BuildCommand
 from cli.commands.init import InitCommand
+from infrastructure.settings import settings
 
 
 class CliClient(ABC):
@@ -37,8 +38,13 @@ class BuildClient(CliClient):
 
     @staticmethod
     def __execute_build_with_mode(mode: str) -> None:
-        command = BuildCommand(role_specific_rules_merge_mode=mode)
-        command.run()
+        previous_mode = settings.role_specific_rules_merge_mode
+        settings.role_specific_rules_merge_mode = mode
+        try:
+            command = BuildCommand()
+            command.run()
+        finally:
+            settings.role_specific_rules_merge_mode = previous_mode
 
 
 class InitClient(CliClient):
