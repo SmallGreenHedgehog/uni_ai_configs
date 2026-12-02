@@ -1,13 +1,12 @@
 from abc import ABC, abstractmethod
 from pathlib import Path
 
-from application.builders.rule_sets import RuleSets
 from application.interfaces.repositories import (
     IgnoreRepository,
     RolesRepository,
     RulesRepository,
 )
-from entities import IgnoreEntry, Role, Rule
+from entities import IgnoreEntry, Role, Rule, RuleSets
 
 
 class BaseConfigBuilder(ABC):
@@ -29,7 +28,7 @@ class BaseConfigBuilder(ABC):
         roles = self._roles_repository.get_roles()
         self._build_roles(roles)
 
-        rule_sets = self.__collect_rule_sets(roles)
+        rule_sets = self.__combine_rule_sets(roles)
         self._build_rules(rule_sets)
 
         ignore_entries = self._ignore_repository.get_ignore_entries()
@@ -38,7 +37,7 @@ class BaseConfigBuilder(ABC):
         message = self._success_message
         return message
 
-    def __collect_rule_sets(self, roles: list[Role]) -> RuleSets:
+    def __combine_rule_sets(self, roles: list[Role]) -> RuleSets:
         general_rules = self._rules_repository.get_rules()
         repository_role_specific_rules = self._rules_repository.get_role_specific_rules()
         role_specific_rules = {

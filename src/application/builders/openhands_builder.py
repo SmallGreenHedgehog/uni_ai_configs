@@ -1,9 +1,7 @@
 import json
 
 from application.builders.base_config_builder import BaseConfigBuilder
-from application.builders.rule_sets import RuleSets
-from application.builders.rules_writer import RulesWriter
-from entities import IgnoreEntry, Role
+from entities import IgnoreEntry, Role, RuleSets
 from utils.filesystem.directories import replace_dir
 from utils.yaml.values import quote_value_if_needed
 
@@ -40,7 +38,8 @@ class OpenHandsBuilder(BaseConfigBuilder):
         return content
 
     def _build_rules(self, rule_sets: RuleSets) -> None:
-        content = RulesWriter.render_document(rule_sets.resolved)
+        sections = [rule.content.rstrip() for rule in rule_sets.resolved]
+        content = "\n\n".join(sections) + "\n"
         (self._root_dir / "AGENTS.md").write_text(content, encoding="utf-8")
 
     def _build_ignore(self, ignore_entries: list[IgnoreEntry]) -> None:

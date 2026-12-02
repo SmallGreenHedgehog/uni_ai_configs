@@ -2,9 +2,8 @@ import shutil
 from pathlib import Path
 
 from application.builders.base_config_builder import BaseConfigBuilder
-from application.builders.rule_sets import RuleSets
-from application.builders.rules_writer import RulesWriter
-from entities import IgnoreEntry, Role, Rule
+from entities import IgnoreEntry, Role, Rule, RuleSets
+from utils.filesystem.rules import RuleFiles
 from utils.yaml.values import quote_value_if_needed
 
 
@@ -52,7 +51,7 @@ class ZooCodeBuilder(BaseConfigBuilder):
 
     def __build_general_rules(self, rules: list[Rule]) -> None:
         rules_dir = self._root_dir / ".roo" / "rules"
-        RulesWriter.write_directory(rules, rules_dir)
+        RuleFiles.replace(rules, rules_dir)
 
     def __build_role_specific_rules(self, role_specific_rules: dict[str, list[Rule]]) -> None:
         roo_dir = self._root_dir / ".roo"
@@ -60,7 +59,7 @@ class ZooCodeBuilder(BaseConfigBuilder):
         for slug, rules in role_specific_rules.items():
             if rules:
                 rules_dir = roo_dir / f"rules-{slug}"
-                RulesWriter.write_directory(rules, rules_dir)
+                RuleFiles.replace(rules, rules_dir)
 
     @staticmethod
     def __remove_stale_rule_dirs(
