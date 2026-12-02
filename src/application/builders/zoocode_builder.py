@@ -3,7 +3,7 @@ from pathlib import Path
 
 from application.builders.base_config_builder import BaseConfigBuilder
 from entities import IgnoreEntry, Role, Rule, RuleSets
-from utils.filesystem.rules import RuleFiles
+from utils.filesystem.rules import replace_rule_files
 from utils.yaml.values import quote_value_if_needed
 
 
@@ -51,26 +51,26 @@ class ZooCodeBuilder(BaseConfigBuilder):
 
     def __build_general_rules(self, rules: list[Rule]) -> None:
         rules_dir = self._root_dir / ".roo" / "rules"
-        RuleFiles.replace(rules, rules_dir)
+        replace_rule_files(rules, rules_dir)
 
     def __build_role_specific_rules(self, role_specific_rules: dict[str, list[Rule]]) -> None:
         roo_dir = self._root_dir / ".roo"
-        self.__remove_stale_rule_dirs(roo_dir, role_specific_rules)
+        self.__remove_outdated_rule_dirs(roo_dir, role_specific_rules)
         for slug, rules in role_specific_rules.items():
             if rules:
                 rules_dir = roo_dir / f"rules-{slug}"
-                RuleFiles.replace(rules, rules_dir)
+                replace_rule_files(rules, rules_dir)
 
     @staticmethod
-    def __remove_stale_rule_dirs(
+    def __remove_outdated_rule_dirs(
         roo_dir: Path,
         role_specific_rules: dict[str, list[Rule]],
     ) -> None:
         if not roo_dir.is_symlink():
             for slug, rules in role_specific_rules.items():
-                stale_dir = roo_dir / f"rules-{slug}"
-                if stale_dir.is_dir() and not rules:
-                    shutil.rmtree(stale_dir)
+                outdated_dir = roo_dir / f"rules-{slug}"
+                if outdated_dir.is_dir() and not rules:
+                    shutil.rmtree(outdated_dir)
 
     def _build_ignore(self, ignore_entries: list[IgnoreEntry]) -> None:
         content = "".join(f"{entry.pattern}\n" for entry in ignore_entries)
