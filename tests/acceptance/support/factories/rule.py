@@ -16,3 +16,11 @@ class RuleFactory(ModelFactory[Rule]):
             cls.build(filename="beta.md", content="beta rule\n"),
         ]
         return rules
+
+    @classmethod
+    def create_role_specific_defaults(cls, role_slugs: list[str]) -> dict[str, list[Rule]]:
+        rules_by_slug = {
+            slug: [cls.build(filename=f"role-{slug}.md", content=f"{slug} role rule\n")]
+            for slug in role_slugs
+        }
+        return rules_by_slug

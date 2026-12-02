@@ -17,6 +17,13 @@ def default_rules() -> list[Rule]:
 
 
 @pytest.fixture
+def default_role_specific_rules(default_roles: list[Role]) -> dict[str, list[Rule]]:
+    role_slugs = [role.slug for role in default_roles]
+    rules = RuleFactory.create_role_specific_defaults(role_slugs)
+    return rules
+
+
+@pytest.fixture
 def default_ignore_entries() -> list[IgnoreEntry]:
     entries = IgnoreFactory.create_defaults()
     return entries
