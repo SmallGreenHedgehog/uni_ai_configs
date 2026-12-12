@@ -1,0 +1,30 @@
+{
+  "mcpServers": {
+    "trail": {
+      "command": "trail",
+      "args": [
+        "mcp",
+        "."
+      ],
+      "alwaysAllow": [
+        "trail_find_code",
+        "trail_file_api",
+        "trail_trace_calls",
+        "trail_find_all",
+        "trail_repo_map",
+        "trail_check_freshness"
+      ]
+    },
+    "fetch": {
+      "command": "uv",
+      "args": [
+        "tool",
+        "run",
+        "mcp-server-fetch"
+      ],
+      "alwaysAllow": [
+        "fetch"
+      ]
+    }
+  }
+}
