@@ -4,4 +4,4 @@
 
 2. Использование при сборке
 
-Шаблоны из файла [`ignore`](config/agents/ignore) попадают в файл игнорирования выбранного инструмента: [`.rooignore`](src/application/builders/zoocode_builder.py:53) для Zoo Code, [`.codexignore`](src/application/builders/codex_builder.py:47) для Codex, [`.claudeignore`](src/application/builders/claude_agent_builder.py:45) для Claude Agent и [`.openhands/hooks.json`](src/application/builders/openhands_builder.py:55) для OpenHands, где hook `pre_tool_use` запрещает операции с игнорируемыми путями.
+Шаблоны из файла [`ignore`](config/agents/ignore) попадают в файл игнорирования выбранного инструмента: [`.rooignore`](src/application/build/builders/zoocode/ignore.py:8) для Zoo Code, [`.codexignore`](src/application/build/builders/codex/ignore.py:8) для Codex, [`.claudeignore`](src/application/build/builders/claude_agent/ignore.py:8) для Claude Agent и [`.openhands/hooks.json`](src/application/build/builders/openhands/ignore.py:41) для OpenHands, где hook `pre_tool_use` запрещает операции с игнорируемыми путями.
