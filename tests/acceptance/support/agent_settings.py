@@ -9,7 +9,7 @@ from tests.acceptance.support.expectations import (
     extract_roomodes_description,
 )
 from tests.acceptance.support.rules_source import read_directory_files
-from tests.utils.reflection import get_subclass_by_name
+from utils.reflection.subclass_resolution import get_subclass_by_name
 
 
 class AgentBuildSettings(ABC):
