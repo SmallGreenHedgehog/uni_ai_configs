@@ -1,8 +1,8 @@
 from pathlib import Path
 
-from application.build.builders.interfaces.ignore import IgnoreBuilder
-from application.build.builders.interfaces.roles import RoleBuilder
-from application.build.builders.interfaces.rules import RulesBuilder
+from application.build.builders.base.ignore import IgnoreBuilder
+from application.build.builders.base.roles import RoleBuilder
+from application.build.builders.base.rules import RulesBuilder
 from application.repository_set import RepositorySet
 from entities import Role, Rule, RuleSets
 

@@ -1,4 +1,4 @@
-from application.build.builders.interfaces.ignore import IgnoreBuilder
+from application.build.builders.base.ignore import IgnoreBuilder
 from entities import IgnoreEntry
 
 

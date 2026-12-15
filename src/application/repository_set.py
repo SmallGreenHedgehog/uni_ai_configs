@@ -1,6 +1,6 @@
 from pydantic import BaseModel, ConfigDict
 
-from application.interfaces.repositories.configs import IgnoreRepository, RolesRepository, RulesRepository
+from application.contracts.repositories.configs import IgnoreRepository, RolesRepository, RulesRepository
 
 
 class RepositorySet(BaseModel):

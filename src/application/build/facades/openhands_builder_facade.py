@@ -1,7 +1,7 @@
 from application.build.builders.openhands.ignore import OpenHandsIgnoreBuilder
 from application.build.builders.openhands.roles import OpenHandsRolesBuilder
 from application.build.builders.openhands.rules import OpenHandsRulesBuilder
-from application.build.facades.base_config_builder_facade import BaseConfigBuilderFacade
+from application.build.facades.base.config_builder_facade import BaseConfigBuilderFacade
 
 
 class OpenHandsBuilderFacade(BaseConfigBuilderFacade):

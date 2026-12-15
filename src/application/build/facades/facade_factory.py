@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from application.build.facades.base_config_builder_facade import BaseConfigBuilderFacade
+from application.build.facades.base.config_builder_facade import BaseConfigBuilderFacade
 from application.repository_set import RepositorySet
 from utils.reflection.subclass_resolution import get_subclass_by_name
 

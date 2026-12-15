@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from application.interfaces.repositories import (
+from application.contracts.repositories import (
     IgnoreTemplateRepository,
     RolesTemplateRepository,
     RulesTemplateRepository,

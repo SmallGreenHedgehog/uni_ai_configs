@@ -1,7 +1,7 @@
 from application.build.builders.cline.ignore import ClineIgnoreBuilder
 from application.build.builders.cline.roles import ClineRolesBuilder
 from application.build.builders.cline.rules import ClineRulesBuilder
-from application.build.facades.base_config_builder_facade import BaseConfigBuilderFacade
+from application.build.facades.base.config_builder_facade import BaseConfigBuilderFacade
 
 
 class ClineBuilderFacade(BaseConfigBuilderFacade):

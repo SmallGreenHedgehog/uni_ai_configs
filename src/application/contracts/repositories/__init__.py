@@ -1,5 +1,5 @@
-from application.interfaces.repositories.configs import IgnoreRepository, RolesRepository, RulesRepository
-from application.interfaces.repositories.templates import (
+from application.contracts.repositories.configs import IgnoreRepository, RolesRepository, RulesRepository
+from application.contracts.repositories.templates import (
     IgnoreTemplateRepository,
     RolesTemplateRepository,
     RulesTemplateRepository,

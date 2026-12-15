@@ -1,7 +1,7 @@
 from application.build.builders.claude_agent.ignore import ClaudeAgentIgnoreBuilder
 from application.build.builders.claude_agent.roles import ClaudeAgentRolesBuilder
 from application.build.builders.claude_agent.rules import ClaudeAgentRulesBuilder
-from application.build.facades.base_config_builder_facade import BaseConfigBuilderFacade
+from application.build.facades.base.config_builder_facade import BaseConfigBuilderFacade
 
 
 class ClaudeAgentBuilderFacade(BaseConfigBuilderFacade):

@@ -1,7 +1,7 @@
 from application.build.builders.zoocode.ignore import ZooCodeIgnoreBuilder
 from application.build.builders.zoocode.roles import ZooCodeRolesBuilder
 from application.build.builders.zoocode.rules import ZooCodeRulesBuilder
-from application.build.facades.base_config_builder_facade import BaseConfigBuilderFacade
+from application.build.facades.base.config_builder_facade import BaseConfigBuilderFacade
 
 
 class ZooCodeBuilderFacade(BaseConfigBuilderFacade):

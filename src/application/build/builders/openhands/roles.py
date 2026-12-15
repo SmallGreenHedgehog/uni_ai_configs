@@ -1,4 +1,4 @@
-from application.build.builders.interfaces.roles import RoleBuilder
+from application.build.builders.base.roles import RoleBuilder
 from entities import Role
 from utils.filesystem.directories import replace_dir
 from utils.yaml.values import quote_value_if_needed

@@ -1,7 +1,7 @@
 from application.build.builders.codex.ignore import CodexIgnoreBuilder
 from application.build.builders.codex.roles import CodexRolesBuilder
 from application.build.builders.codex.rules import CodexRulesBuilder
-from application.build.facades.base_config_builder_facade import BaseConfigBuilderFacade
+from application.build.facades.base.config_builder_facade import BaseConfigBuilderFacade
 
 
 class CodexBuilderFacade(BaseConfigBuilderFacade):

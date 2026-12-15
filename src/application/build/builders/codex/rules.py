@@ -1,4 +1,4 @@
-from application.build.builders.interfaces.rules import RulesBuilder
+from application.build.builders.base.rules import RulesBuilder
 from entities import RuleSets
 
 
