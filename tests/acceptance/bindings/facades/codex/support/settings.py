@@ -1,0 +1,28 @@
+import shutil
+from pathlib import Path
+
+from tests.acceptance.bindings.common.support.agent_settings import AgentBuildSettings
+from tests.acceptance.bindings.facades.codex.support.clients import CodexConfigFileClient
+
+
+class CodexBuildSettings(AgentBuildSettings):
+    def __init__(self) -> None:
+        self._config_file_client = CodexConfigFileClient()
+
+    def rendered_description(self, workspace: Path) -> str:
+        agents = self._config_file_client.read(workspace / ".codex" / "config.toml")
+        rendered = agents[0]["description"]
+        return rendered
+
+    def ignore_file_path(self, workspace: Path) -> Path:
+        path = workspace / ".codexignore"
+        return path
+
+    def remove_outputs(self, workspace: Path) -> None:
+        shutil.rmtree(workspace / ".codex", ignore_errors=True)
+        (workspace / "AGENTS.md").unlink(missing_ok=True)
+        (workspace / ".codexignore").unlink(missing_ok=True)
+
+    def generated_rules_text(self, workspace: Path) -> str:
+        text = (workspace / "AGENTS.md").read_text(encoding="utf-8")
+        return text
