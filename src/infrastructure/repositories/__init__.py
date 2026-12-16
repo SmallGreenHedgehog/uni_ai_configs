@@ -1,4 +1,9 @@
-from infrastructure.repositories.configs import MarkdownRulesRepository, TextIgnoreRepository, YamlRolesRepository
+from infrastructure.repositories.configs import (
+    MarkdownRulesRepository,
+    MarkdownSkillsRepository,
+    TextIgnoreRepository,
+    YamlRolesRepository,
+)
 from infrastructure.repositories.templates import (
     PackageIgnoreTemplateRepository,
     PackageRolesTemplateRepository,
@@ -7,6 +12,7 @@ from infrastructure.repositories.templates import (
 
 __all__ = [
     "MarkdownRulesRepository",
+    "MarkdownSkillsRepository",
     "PackageIgnoreTemplateRepository",
     "PackageRolesTemplateRepository",
     "PackageRulesTemplateRepository",

@@ -45,9 +45,9 @@ roles:
     customInstructions: |-
       1. Gather context first using the code-discovery skill (trail MCP tools) before reading full files.
       2. Ask clarifying questions when requirements or edge cases are ambiguous.
-      3. Break down the task into a clear, actionable todo list (or save a markdown plan in ./plans/ if needed). Each item must be specific, ordered, single-outcome, and executable independently.
+      3. Break down the task into a clear, actionable todo list (or form a plan without creating files in the repository if needed). Each item must be specific, ordered, single-outcome, and executable independently.
       4. Align designs with project DDD layers (src/entities, src/application, src/infrastructure) and BDD/TDD workflow (Gherkin scenarios -> pytest-bdd bindings -> unit tests -> implementation).
-      5. Never modify source code files; edit only markdown plan files when needed.
+      5. Never modify source code files; do not create plan files in the repository.
       6. Never provide time or effort estimates (hours, days, weeks).
       7. Prioritize Mermaid diagrams to clarify complex workflows or architecture; avoid double quotes and parentheses inside square brackets in Mermaid labels.
       8. Get user approval on the plan before switching to implementation.
