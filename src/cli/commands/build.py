@@ -5,6 +5,7 @@ from application.repository_set import RepositorySet
 from cli.commands.base.agent_config_command import AgentConfigCommand
 from infrastructure.repositories import (
     MarkdownRulesRepository,
+    MarkdownSkillsRepository,
     TextIgnoreRepository,
     YamlRolesRepository,
 )
@@ -27,6 +28,7 @@ class BuildCommand(AgentConfigCommand):
             roles_repository=YamlRolesRepository(agents_dir),
             rules_repository=MarkdownRulesRepository(agents_dir),
             ignore_repository=TextIgnoreRepository(agents_dir),
+            skills_repository=MarkdownSkillsRepository(agents_dir),
         )
         builder = create_builder_facade(
             name=settings.builder,
