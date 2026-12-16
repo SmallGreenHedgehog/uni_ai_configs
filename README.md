@@ -64,7 +64,7 @@
 
     init-uni-ai
 
-Команда выполняется из корня целевого проекта, создаёт каталог из [`UNI_AGENTS_PATH`](src/infrastructure/settings.py:18) и копирует в него шаблоны из пакета: роли ([`roles.yaml`](config/agents/roles.yaml)), правила ([`rules/`](config/agents/rules)) и ignore-шаблоны ([`ignore`](config/agents/ignore)). Создаются файлы [`roles.yaml`](config/agents/roles.yaml), [`ignore`](config/agents/ignore), [`rules/architecture.md`](config/agents/rules/role-specific/code/architecture.md), [`rules/branches.md`](config/agents/rules/branches.md), [`rules/code-style.md`](config/agents/rules/role-specific/code/code-style.md) и [`rules/commits.md`](config/agents/rules/commits.md). Файл [`rules/architecture.md`](config/agents/rules/role-specific/code/architecture.md) создаётся как заглушка и предназначен для описания архитектуры проекта. Существующие файлы не перезаписываются; команда выводит списки созданных и пропущенных файлов.
+Команда выполняется из корня целевого проекта, создаёт каталог из [`UNI_AGENTS_PATH`](src/infrastructure/settings.py:18) и копирует в него шаблоны из пакета: роли ([`roles.yaml`](src/templates/roles.yaml)), правила ([`rules/`](src/templates/rules)) и ignore-шаблоны ([`ignore`](src/templates/ignore)). Создаются файлы [`roles.yaml`](src/templates/roles.yaml), [`ignore`](src/templates/ignore), [`rules/architecture.md`](src/templates/rules/architecture.md), [`rules/branches.md`](src/templates/rules/branches.md), [`rules/code-style.md`](src/templates/rules/code-style.md) и [`rules/commits.md`](src/templates/rules/commits.md). Файл [`rules/architecture.md`](src/templates/rules/architecture.md) создаётся как заглушка и предназначен для описания архитектуры проекта. Существующие файлы не перезаписываются; команда выводит списки созданных и пропущенных файлов.
 
 Скилы команда не создаёт: каталог [`skills/`](config/agents/skills) пользователь наполняет сам, по одному Markdown-файлу на скил (см. [docs/configuration/skills.md](docs/configuration/skills.md)).
 
@@ -114,11 +114,11 @@
 
 5. Результат сборки
 
-- Zoo Code: [`.roomodes`](src/application/build/zoocode_builder.py:18), [`.roo/skills/`](src/application/build/builders/zoocode/skills.py:8), [`.roo/rules/`](src/application/build/zoocode_builder.py:46), [`.rooignore`](src/application/build/zoocode_builder.py:53)
-- Codex: [`AGENTS.md`](src/application/build/codex_builder.py:43), [`.codex/config.toml`](src/application/build/codex_builder.py:18), [`.agents/skills/`](src/application/build/builders/codex/skills.py:8), [`.codexignore`](src/application/build/codex_builder.py:47)
-- Claude Agent: [`.claude/agents/`](src/application/build/claude_agent_builder.py:13), [`.claude/skills/`](src/application/build/builders/claude_agent/skills.py:8), [`.claude/rules/`](src/application/build/claude_agent_builder.py:39), [`.claudeignore`](src/application/build/claude_agent_builder.py:45)
-- Cline: [`.cline/skills/`](src/application/build/cline_builder.py:14), [`.cline/rules/`](src/application/build/cline_builder.py:41), [`.clineignore`](src/application/build/cline_builder.py:47)
-- OpenHands: [`.openhands/agents/`](src/application/build/openhands_builder.py:16), [`.agents/skills/`](src/application/build/builders/openhands/skills.py:8), [`AGENTS.md`](src/application/build/openhands_builder.py:38), [`.openhands/hooks.json`](src/application/build/openhands_builder.py:55)
+- Zoo Code: [`.roomodes`](src/application/build/builders/zoocode/roles.py:29), [`.roo/skills/`](src/application/build/builders/zoocode/skills.py:8), [`.roo/rules/`](src/application/build/builders/zoocode/rules.py:10), [`.rooignore`](src/application/build/builders/zoocode/ignore.py:8)
+- Codex: [`AGENTS.md`](src/application/build/builders/codex/rules.py:9), [`.codex/config.toml`](src/application/build/builders/codex/roles.py:22), [`.agents/skills/`](src/application/build/builders/codex/skills.py:8), [`.codexignore`](src/application/build/builders/codex/ignore.py:8)
+- Claude Agent: [`.claude/agents/`](src/application/build/builders/claude_agent/roles.py:10), [`.claude/skills/`](src/application/build/builders/claude_agent/skills.py:8), [`.claude/rules/`](src/application/build/builders/claude_agent/rules.py:8), [`.claudeignore`](src/application/build/builders/claude_agent/ignore.py:8)
+- Cline: [`.cline/skills/`](src/application/build/builders/cline/roles.py:10), [`.cline/rules/`](src/application/build/builders/cline/rules.py:8), [`.clineignore`](src/application/build/builders/cline/ignore.py:8)
+- OpenHands: [`.openhands/agents/`](src/application/build/builders/openhands/roles.py:11), [`.agents/skills/`](src/application/build/builders/openhands/skills.py:8), [`AGENTS.md`](src/application/build/builders/openhands/rules.py:9), [`.openhands/hooks.json`](src/application/build/builders/openhands/ignore.py:39)
 
 Скилы собираются в каталог на выбранную среду: `.roo/skills/` для Zoo Code, `.claude/skills/` для Claude Agent, `.cline/skills/` для Cline и `.agents/skills/` для Codex и OpenHands - по подкаталогу `<name>/SKILL.md` на каждый скил. Для Cline скилы лежат рядом с навыками ролей в общем каталоге `.cline/skills/`.
 

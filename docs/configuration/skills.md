@@ -40,7 +40,7 @@ Run the full test suite only on explicit user request.
 
 Если поле `description` в файле отсутствует, скил собирается с пустым описанием.
 
-Имя скила становится именем каталога в целевом расположении. Требования к записи имени задаёт инструмент: например, для Cline имя записывается в kebab-case (см. [build-output.md](../usage/build-output.md)).
+Имя каталога скила равно значению `name` из frontmatter: сборщик создаёт подкаталог `<name>/SKILL.md` без преобразования имени ([`write_skill_files`](src/utils/filesystem/skills.py:10)). Требование Agent Skills к записи `name` в kebab-case относится к значению поля в frontmatter исходного файла, а не к преобразованию при сборке. Упоминание kebab-case для Cline в [build-output.md](../usage/build-output.md) описывает только навыки ролей - каталоги `{index}-{slug}`.
 
 6. Отсутствие скилов
 
