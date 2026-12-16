@@ -15,3 +15,5 @@ Implement pytest/pytest-bdd bindings for existing Gherkin scenarios. Never creat
    - `tests/acceptance/bindings/build/facades/<env>/support/` — per-environment `settings.py` and `clients.py`.
    - root `conftest.py` — register fixtures and step definitions via `pytest_plugins`.
 3. Follow Domain-Driven Design and the project's ubiquitous language.
+
+See the `bdd` skill for general BDD and Gherkin rules.

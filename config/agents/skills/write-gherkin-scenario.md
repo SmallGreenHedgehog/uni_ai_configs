@@ -11,3 +11,5 @@ Write Gherkin acceptance e2e test scenarios (`.feature` files) only. Never write
    - Use English keywords: `Feature`, `Background`, `Scenario`, `Scenario Outline`, `Given`, `When`, `Then`, `And`, `But`, `Examples`.
    - Write feature descriptions and scenario steps in Russian.
    - Keep steps declarative and business-focused, avoiding internal implementation details.
+
+See the `bdd` skill for general Gherkin rules (step semantics, writing rules, anti-patterns).
