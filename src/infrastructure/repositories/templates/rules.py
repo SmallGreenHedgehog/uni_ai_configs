@@ -1,7 +1,7 @@
 from importlib.resources import files
 from pathlib import Path
 
-from application.interfaces.repositories import RulesTemplateRepository
+from application.contracts.repositories import RulesTemplateRepository
 from entities import AgentConfigTemplate
 
 

@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from application.initializers import ConfigInitializer
+from application.init import ConfigInitializer
 from cli.commands.base.agent_config_command import AgentConfigCommand
 from infrastructure.repositories import (
     PackageIgnoreTemplateRepository,

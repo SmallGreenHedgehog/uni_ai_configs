@@ -12,3 +12,8 @@ class Role(BaseModel):
     custom_instructions: str = Field(alias="customInstructions")
     groups: list[str]
     source: str
+
+    @property
+    def role_body(self) -> str:
+        body = f"{self.role_definition}\n\n{self.when_to_use}\n\n{self.custom_instructions}"
+        return body

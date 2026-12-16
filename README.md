@@ -64,7 +64,7 @@
 
     init-uni-ai
 
-Команда выполняется из корня целевого проекта, создаёт каталог из [`UNI_AGENTS_PATH`](src/infrastructure/settings.py:18) и копирует в него шаблоны из пакета: роли ([`roles.yaml`](config/agents/roles.yaml)), правила ([`rules/`](config/agents/rules)) и ignore-шаблоны ([`ignore`](config/agents/ignore)). Создаются файлы [`roles.yaml`](config/agents/roles.yaml), [`ignore`](config/agents/ignore), [`rules/architecture.md`](config/agents/rules/architecture.md), [`rules/branches.md`](config/agents/rules/branches.md), [`rules/code-style.md`](config/agents/rules/code-style.md) и [`rules/commits.md`](config/agents/rules/commits.md). Файл [`rules/architecture.md`](config/agents/rules/architecture.md) создаётся как заглушка и предназначен для описания архитектуры проекта. Существующие файлы не перезаписываются; команда выводит списки созданных и пропущенных файлов.
+Команда выполняется из корня целевого проекта, создаёт каталог из [`UNI_AGENTS_PATH`](src/infrastructure/settings.py:18) и копирует в него шаблоны из пакета: роли ([`roles.yaml`](config/agents/roles.yaml)), правила ([`rules/`](config/agents/rules)) и ignore-шаблоны ([`ignore`](config/agents/ignore)). Создаются файлы [`roles.yaml`](config/agents/roles.yaml), [`ignore`](config/agents/ignore), [`rules/architecture.md`](config/agents/rules/role-specific/code/architecture.md), [`rules/branches.md`](config/agents/rules/branches.md), [`rules/code-style.md`](config/agents/rules/role-specific/code/code-style.md) и [`rules/commits.md`](config/agents/rules/commits.md). Файл [`rules/architecture.md`](config/agents/rules/role-specific/code/architecture.md) создаётся как заглушка и предназначен для описания архитектуры проекта. Существующие файлы не перезаписываются; команда выводит списки созданных и пропущенных файлов.
 
 После инициализации файлы можно донастроить под проект.
 
@@ -112,11 +112,11 @@
 
 5. Результат сборки
 
-- Zoo Code: [`.roomodes`](src/application/builders/zoocode_builder.py:18), [`.roo/rules/`](src/application/builders/zoocode_builder.py:46), [`.rooignore`](src/application/builders/zoocode_builder.py:53)
-- Codex: [`AGENTS.md`](src/application/builders/codex_builder.py:43), [`.codex/config.toml`](src/application/builders/codex_builder.py:18), [`.codexignore`](src/application/builders/codex_builder.py:47)
-- Claude Agent: [`.claude/agents/`](src/application/builders/claude_agent_builder.py:13), [`.claude/rules/`](src/application/builders/claude_agent_builder.py:39), [`.claudeignore`](src/application/builders/claude_agent_builder.py:45)
-- Cline: [`.cline/skills/`](src/application/builders/cline_builder.py:14), [`.cline/rules/`](src/application/builders/cline_builder.py:41), [`.clineignore`](src/application/builders/cline_builder.py:47)
-- OpenHands: [`.openhands/agents/`](src/application/builders/openhands_builder.py:16), [`AGENTS.md`](src/application/builders/openhands_builder.py:38), [`.openhands/hooks.json`](src/application/builders/openhands_builder.py:55)
+- Zoo Code: [`.roomodes`](src/application/build/zoocode_builder.py:18), [`.roo/rules/`](src/application/build/zoocode_builder.py:46), [`.rooignore`](src/application/build/zoocode_builder.py:53)
+- Codex: [`AGENTS.md`](src/application/build/codex_builder.py:43), [`.codex/config.toml`](src/application/build/codex_builder.py:18), [`.codexignore`](src/application/build/codex_builder.py:47)
+- Claude Agent: [`.claude/agents/`](src/application/build/claude_agent_builder.py:13), [`.claude/rules/`](src/application/build/claude_agent_builder.py:39), [`.claudeignore`](src/application/build/claude_agent_builder.py:45)
+- Cline: [`.cline/skills/`](src/application/build/cline_builder.py:14), [`.cline/rules/`](src/application/build/cline_builder.py:41), [`.clineignore`](src/application/build/cline_builder.py:47)
+- OpenHands: [`.openhands/agents/`](src/application/build/openhands_builder.py:16), [`AGENTS.md`](src/application/build/openhands_builder.py:38), [`.openhands/hooks.json`](src/application/build/openhands_builder.py:55)
 
 Сгенерированные файлы исключены из Git и не редактируются вручную.
 

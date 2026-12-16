@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from application.interfaces.repositories import IgnoreRepository
+from application.contracts.repositories import IgnoreRepository
 from entities import IgnoreEntry
 
 
