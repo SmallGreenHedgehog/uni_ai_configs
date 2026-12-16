@@ -3,7 +3,7 @@ from pathlib import Path
 import yaml
 from pydantic import TypeAdapter
 
-from application.interfaces.repositories import RolesRepository
+from application.contracts.repositories import RolesRepository
 from entities import Role
 
 

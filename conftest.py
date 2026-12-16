@@ -1,19 +1,27 @@
 FIXTURES = [
-    "tests.acceptance.fixtures.clients",
-    "tests.acceptance.fixtures.context",
-    "tests.acceptance.fixtures.datasets",
-    "tests.acceptance.fixtures.workspace",
+    "tests.acceptance.bindings.common.fixtures.clients",
+    "tests.acceptance.bindings.common.fixtures.context",
+    "tests.acceptance.bindings.common.fixtures.datasets",
+    "tests.acceptance.bindings.common.fixtures.workspace",
 ]
 
 STEP_DEFINITIONS = [
-    "tests.acceptance.step_definitions.build_steps.common",
-    "tests.acceptance.step_definitions.build_steps.codex",
-    "tests.acceptance.step_definitions.build_steps.zoocode",
-    "tests.acceptance.step_definitions.build_steps.claude_agent",
-    "tests.acceptance.step_definitions.build_steps.openhands",
-    "tests.acceptance.step_definitions.build_steps.cline",
-    "tests.acceptance.step_definitions.build_steps.role_specific_rules",
-    "tests.acceptance.step_definitions.init_steps",
+    "tests.acceptance.bindings.build.step_definitions.common",
+    "tests.acceptance.bindings.init.step_definitions.init_creation",
+    "tests.acceptance.bindings.init.step_definitions.init_idempotency",
+    "tests.acceptance.bindings.build.facades.base.step_definitions.common",
+    "tests.acceptance.bindings.build.builders.base.step_definitions.roles",
+    "tests.acceptance.bindings.build.builders.base.step_definitions.rules",
+    "tests.acceptance.bindings.build.builders.base.step_definitions.ignore",
+    "tests.acceptance.bindings.build.builders.zoocode.step_definitions.roles",
+    "tests.acceptance.bindings.build.builders.zoocode.step_definitions.rules",
+    "tests.acceptance.bindings.build.builders.claude_agent.step_definitions.roles",
+    "tests.acceptance.bindings.build.builders.claude_agent.step_definitions.rules",
+    "tests.acceptance.bindings.build.builders.cline.step_definitions.roles",
+    "tests.acceptance.bindings.build.builders.cline.step_definitions.rules",
+    "tests.acceptance.bindings.build.builders.codex.step_definitions.roles",
+    "tests.acceptance.bindings.build.builders.openhands.step_definitions.roles",
+    "tests.acceptance.bindings.build.builders.openhands.step_definitions.ignore",
 ]
 
 pytest_plugins = FIXTURES + STEP_DEFINITIONS

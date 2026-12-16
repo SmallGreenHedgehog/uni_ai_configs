@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from application.interfaces.repositories import RulesRepository
+from application.contracts.repositories import RulesRepository
 from entities import Rule
 
 

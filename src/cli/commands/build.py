@@ -1,12 +1,7 @@
 from pathlib import Path
 
-from application import builders
-from application.builders.base_config_builder import BaseConfigBuilder
-from application.interfaces.repositories import (
-    IgnoreRepository,
-    RolesRepository,
-    RulesRepository,
-)
+from application.build import create_builder_facade
+from application.repository_set import RepositorySet
 from cli.commands.base.agent_config_command import AgentConfigCommand
 from infrastructure.repositories import (
     MarkdownRulesRepository,
@@ -28,34 +23,19 @@ class BuildCommand(AgentConfigCommand):
         return help_text
 
     def _execute_for_agents_dir(self, root_dir: Path, agents_dir: Path) -> None:
-        roles_repository = YamlRolesRepository(agents_dir)
-        rules_repository = MarkdownRulesRepository(agents_dir)
-        ignore_repository = TextIgnoreRepository(agents_dir)
-        builder = self.__create_builder(
+        repository_set = RepositorySet(
+            roles_repository=YamlRolesRepository(agents_dir),
+            rules_repository=MarkdownRulesRepository(agents_dir),
+            ignore_repository=TextIgnoreRepository(agents_dir),
+        )
+        builder = create_builder_facade(
+            name=settings.builder,
             root_dir=root_dir,
-            roles_repository=roles_repository,
-            rules_repository=rules_repository,
-            ignore_repository=ignore_repository,
+            repository_set=repository_set,
+            role_specific_rules_merge_mode=settings.role_specific_rules_merge_mode,
         )
         message = builder.build()
         print(message)
-
-    @staticmethod
-    def __create_builder(
-        root_dir: Path,
-        roles_repository: RolesRepository,
-        rules_repository: RulesRepository,
-        ignore_repository: IgnoreRepository,
-    ) -> BaseConfigBuilder:
-        builder_class = getattr(builders, f"{settings.builder}Builder")
-        builder = builder_class(
-            root_dir=root_dir,
-            roles_repository=roles_repository,
-            rules_repository=rules_repository,
-            ignore_repository=ignore_repository,
-            role_specific_rules_merge_mode=settings.role_specific_rules_merge_mode,
-        )
-        return builder
 
 
 def main() -> None:
