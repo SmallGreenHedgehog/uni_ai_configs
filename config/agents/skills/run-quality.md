@@ -3,8 +3,6 @@ name: run-quality
 description: Runs Ruff and Pylint checks locally via scripts/quality.sh or on specific targets
 ---
 
-Always ask the user before running whether to execute a full check or a partial check on specific modified files.
-
 1. Activate the project virtual environment if not already active (puts `ruff` and `pylint` on PATH):
    `. .venv/bin/activate`
 2. Run from the repo root:
