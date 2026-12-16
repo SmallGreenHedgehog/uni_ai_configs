@@ -3,6 +3,7 @@ from pathlib import Path
 from application.build.builders.base.ignore import IgnoreBuilder
 from application.build.builders.base.roles import RoleBuilder
 from application.build.builders.base.rules import RulesBuilder
+from application.build.builders.base.skills import SkillsBuilder
 from application.repository_set import RepositorySet
 from entities import Role, Rule, RuleSets
 
@@ -11,12 +12,14 @@ class BaseConfigBuilderFacade:
     _roles_builder_class: type[RoleBuilder]
     _rules_builder_class: type[RulesBuilder]
     _ignore_builder_class: type[IgnoreBuilder]
+    _skills_builder_class: type[SkillsBuilder]
     _success_message: str
 
     _required_attribute_names = (
         "_roles_builder_class",
         "_rules_builder_class",
         "_ignore_builder_class",
+        "_skills_builder_class",
         "_success_message",
     )
 
@@ -31,8 +34,8 @@ class BaseConfigBuilderFacade:
         role_specific_rules_merge_mode: str,
     ) -> None:
         self.__validate_builder_class_attributes()
+        self._repository_set = repository_set
         self._role_specific_rules_merge_mode = role_specific_rules_merge_mode
-        self.__init_repositories(repository_set)
         self.__init_builders(root_dir)
 
     @classmethod
@@ -41,32 +44,31 @@ class BaseConfigBuilderFacade:
             if getattr(cls, attribute, None) is None:
                 raise TypeError(f"Missing required attribute {attribute}")
 
-    def __init_repositories(self, repository_set: RepositorySet) -> None:
-        self._roles_repository = repository_set.roles_repository
-        self._rules_repository = repository_set.rules_repository
-        self._ignore_repository = repository_set.ignore_repository
-
     def __init_builders(self, root_dir: Path) -> None:
         self.__roles_builder = self._roles_builder_class(root_dir)
         self.__rules_builder = self._rules_builder_class(root_dir)
         self.__ignore_builder = self._ignore_builder_class(root_dir)
+        self.__skills_builder = self._skills_builder_class(root_dir)
 
     def build(self) -> str:
-        roles = self._roles_repository.get_roles()
+        roles = self._repository_set.get_roles()
         self.__roles_builder.build(roles)
 
         rule_sets = self.__combine_rule_sets(roles)
         self.__rules_builder.build(rule_sets)
 
-        ignore_entries = self._ignore_repository.get_ignore_entries()
+        ignore_entries = self._repository_set.get_ignore_entries()
         self.__ignore_builder.build(ignore_entries)
+
+        skills = self._repository_set.get_skills()
+        self.__skills_builder.build(skills)
 
         message = self._success_message
         return message
 
     def __combine_rule_sets(self, roles: list[Role]) -> RuleSets:
-        general_rules = self._rules_repository.get_rules()
-        repository_role_specific_rules = self._rules_repository.get_role_specific_rules()
+        general_rules = self._repository_set.get_rules()
+        repository_role_specific_rules = self._repository_set.get_role_specific_rules()
         role_specific_rules = {
             role.slug: repository_role_specific_rules.get(role.slug, []) for role in roles
         }

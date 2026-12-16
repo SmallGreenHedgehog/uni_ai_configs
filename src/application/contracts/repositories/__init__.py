@@ -1,4 +1,9 @@
-from application.contracts.repositories.configs import IgnoreRepository, RolesRepository, RulesRepository
+from application.contracts.repositories.configs import (
+    IgnoreRepository,
+    RolesRepository,
+    RulesRepository,
+    SkillsRepository,
+)
 from application.contracts.repositories.templates import (
     IgnoreTemplateRepository,
     RolesTemplateRepository,
@@ -12,4 +17,5 @@ __all__ = [
     "RolesTemplateRepository",
     "RulesRepository",
     "RulesTemplateRepository",
+    "SkillsRepository",
 ]

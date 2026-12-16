@@ -23,3 +23,7 @@ class ClineBuildSettings(AgentBuildSettings):
     def rules_dir(self, workspace: Path) -> Path:
         rules_dir = workspace / ".cline" / "rules"
         return rules_dir
+
+    def skills_dir(self, workspace: Path) -> Path:
+        skills_dir = workspace / ".cline" / "skills"
+        return skills_dir

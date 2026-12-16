@@ -25,6 +25,10 @@ class ZooCodeBuildSettings(AgentBuildSettings):
         rules_dir = workspace / ".roo" / "rules"
         return rules_dir
 
+    def skills_dir(self, workspace: Path) -> Path:
+        skills_dir = workspace / ".roo" / "skills"
+        return skills_dir
+
     def role_specific_rules_dir(self, workspace: Path, slug: str) -> Path:
         rules_dir = workspace / ".roo" / f"rules-{slug}"
         return rules_dir

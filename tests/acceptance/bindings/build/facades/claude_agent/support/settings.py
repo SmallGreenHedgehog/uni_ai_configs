@@ -23,3 +23,7 @@ class ClaudeAgentBuildSettings(AgentBuildSettings):
     def rules_dir(self, workspace: Path) -> Path:
         rules_dir = workspace / ".claude" / "rules"
         return rules_dir
+
+    def skills_dir(self, workspace: Path) -> Path:
+        skills_dir = workspace / ".claude" / "skills"
+        return skills_dir

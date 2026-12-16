@@ -18,6 +18,9 @@ class AgentBuildSettings(ABC):
     def rules_dir(self, workspace: Path) -> Path:
         raise NotImplementedError
 
+    def skills_dir(self, workspace: Path) -> Path:
+        raise NotImplementedError
+
     def role_specific_rules_dir(self, workspace: Path, slug: str) -> Path:
         raise NotImplementedError
 

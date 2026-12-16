@@ -29,6 +29,7 @@ env.*
 /AGENTS.md
 /.codex/
 /.codexignore
+/.agents/
 /.claude/
 /.claudeignore
 /.cline/
