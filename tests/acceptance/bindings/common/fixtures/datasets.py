@@ -1,7 +1,13 @@
 import pytest
 
 from entities import IgnoreEntry, Role, Rule
-from tests.acceptance.bindings.common.support.factories import IgnoreFactory, RoleFactory, RuleFactory
+from tests.acceptance.bindings.common.support.factories import (
+    IgnoreFactory,
+    RoleFactory,
+    RuleFactory,
+    SkillFactory,
+)
+from tests.acceptance.bindings.common.support.skills_source import Skill
 
 
 @pytest.fixture
@@ -27,3 +33,9 @@ def default_role_specific_rules(default_roles: list[Role]) -> dict[str, list[Rul
 def default_ignore_entries() -> list[IgnoreEntry]:
     entries = IgnoreFactory.create_defaults()
     return entries
+
+
+@pytest.fixture
+def default_skills() -> list[Skill]:
+    skills = SkillFactory.create_defaults()
+    return skills

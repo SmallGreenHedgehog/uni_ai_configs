@@ -1,4 +1,5 @@
 import json
+import re
 from abc import ABC, abstractmethod
 from pathlib import Path
 
@@ -24,6 +25,32 @@ class FileClient[T](ABC):
 
 
 class MarkdownFileClient(FileClient[str]):
+    def read_document(self, path: Path) -> dict:
+        content = path.read_text(encoding="utf-8")
+        metadata, body = self.__split_document(content)
+        document = {**metadata, "body": body}
+        return document
+
+    @staticmethod
+    def __split_document(content: str) -> tuple[dict, str]:
+        parts = re.split(r"^---[ \t]*$", content, maxsplit=2, flags=re.MULTILINE)
+        frontmatter = parts[1].strip("\n") if len(parts) > 1 else ""
+        metadata = yaml.safe_load(frontmatter) or {}
+        body = parts[2].strip("\n") if len(parts) > 2 else ""
+        document = (metadata, body)
+        return document
+
+    def write_document(self, path: Path, metadata: dict, body: str) -> None:
+        content = self.__build_document(metadata, body)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(content, encoding="utf-8")
+
+    @staticmethod
+    def __build_document(metadata: dict, body: str) -> str:
+        frontmatter = yaml.safe_dump(metadata, sort_keys=False, allow_unicode=True)
+        content = f"---\n{frontmatter}---\n\n{body}\n"
+        return content
+
     def _load_content(self, content: str) -> str:
         markdown = content
         return markdown
