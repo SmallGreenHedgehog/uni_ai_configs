@@ -4,14 +4,14 @@
 
 1. Назначение
 
-Пакет готовит конфигурации окружения для AI-агентов из единого источника истины: ролей, правил и ignore-записей.
+Пакет готовит конфигурации окружения для AI-агентов из единого источника истины: ролей, правил, ignore-записей и скилов.
 
 2. Состав
 
 - [`src/templates/`](src/templates) - универсальные шаблоны конфигов агентов
-- [`config/agents/`](config/agents) - рабочая конфигурация целевого проекта (роли, правила, ignore); создаётся командой init из шаблонов и донастраивается под проект
+- [`config/agents/`](config/agents) - рабочая конфигурация целевого проекта (роли, правила, ignore, скилы); создаётся командой init из шаблонов и донастраивается под проект
 - [`src/cli/`](src/cli) - консольные команды
-- [`src/entities/`](src/entities) - модели ролей, правил и ignore-записей
+- [`src/entities/`](src/entities) - модели ролей, правил, ignore-записей и скилов
 - [`src/application/`](src/application) - сборщики конфигураций и инициализация конфигураций из шаблонов
 - [`src/infrastructure/`](src/infrastructure) - чтение исходных данных и шаблонов, настройки окружения
 - [`docs/`](docs) - документация проекта
@@ -66,6 +66,8 @@
 
 Команда выполняется из корня целевого проекта, создаёт каталог из [`UNI_AGENTS_PATH`](src/infrastructure/settings.py:18) и копирует в него шаблоны из пакета: роли ([`roles.yaml`](config/agents/roles.yaml)), правила ([`rules/`](config/agents/rules)) и ignore-шаблоны ([`ignore`](config/agents/ignore)). Создаются файлы [`roles.yaml`](config/agents/roles.yaml), [`ignore`](config/agents/ignore), [`rules/architecture.md`](config/agents/rules/role-specific/code/architecture.md), [`rules/branches.md`](config/agents/rules/branches.md), [`rules/code-style.md`](config/agents/rules/role-specific/code/code-style.md) и [`rules/commits.md`](config/agents/rules/commits.md). Файл [`rules/architecture.md`](config/agents/rules/role-specific/code/architecture.md) создаётся как заглушка и предназначен для описания архитектуры проекта. Существующие файлы не перезаписываются; команда выводит списки созданных и пропущенных файлов.
 
+Скилы команда не создаёт: каталог [`skills/`](config/agents/skills) пользователь наполняет сам, по одному Markdown-файлу на скил (см. [docs/configuration/skills.md](docs/configuration/skills.md)).
+
 После инициализации файлы можно донастроить под проект.
 
 4.6. Сборка конфигураций
@@ -112,11 +114,13 @@
 
 5. Результат сборки
 
-- Zoo Code: [`.roomodes`](src/application/build/zoocode_builder.py:18), [`.roo/rules/`](src/application/build/zoocode_builder.py:46), [`.rooignore`](src/application/build/zoocode_builder.py:53)
-- Codex: [`AGENTS.md`](src/application/build/codex_builder.py:43), [`.codex/config.toml`](src/application/build/codex_builder.py:18), [`.codexignore`](src/application/build/codex_builder.py:47)
-- Claude Agent: [`.claude/agents/`](src/application/build/claude_agent_builder.py:13), [`.claude/rules/`](src/application/build/claude_agent_builder.py:39), [`.claudeignore`](src/application/build/claude_agent_builder.py:45)
+- Zoo Code: [`.roomodes`](src/application/build/zoocode_builder.py:18), [`.roo/skills/`](src/application/build/builders/zoocode/skills.py:8), [`.roo/rules/`](src/application/build/zoocode_builder.py:46), [`.rooignore`](src/application/build/zoocode_builder.py:53)
+- Codex: [`AGENTS.md`](src/application/build/codex_builder.py:43), [`.codex/config.toml`](src/application/build/codex_builder.py:18), [`.agents/skills/`](src/application/build/builders/codex/skills.py:8), [`.codexignore`](src/application/build/codex_builder.py:47)
+- Claude Agent: [`.claude/agents/`](src/application/build/claude_agent_builder.py:13), [`.claude/skills/`](src/application/build/builders/claude_agent/skills.py:8), [`.claude/rules/`](src/application/build/claude_agent_builder.py:39), [`.claudeignore`](src/application/build/claude_agent_builder.py:45)
 - Cline: [`.cline/skills/`](src/application/build/cline_builder.py:14), [`.cline/rules/`](src/application/build/cline_builder.py:41), [`.clineignore`](src/application/build/cline_builder.py:47)
-- OpenHands: [`.openhands/agents/`](src/application/build/openhands_builder.py:16), [`AGENTS.md`](src/application/build/openhands_builder.py:38), [`.openhands/hooks.json`](src/application/build/openhands_builder.py:55)
+- OpenHands: [`.openhands/agents/`](src/application/build/openhands_builder.py:16), [`.agents/skills/`](src/application/build/builders/openhands/skills.py:8), [`AGENTS.md`](src/application/build/openhands_builder.py:38), [`.openhands/hooks.json`](src/application/build/openhands_builder.py:55)
+
+Скилы собираются в каталог на выбранную среду: `.roo/skills/` для Zoo Code, `.claude/skills/` для Claude Agent, `.cline/skills/` для Cline и `.agents/skills/` для Codex и OpenHands - по подкаталогу `<name>/SKILL.md` на каждый скил. Для Cline скилы лежат рядом с навыками ролей в общем каталоге `.cline/skills/`.
 
 Сгенерированные файлы исключены из Git и не редактируются вручную.
 
@@ -124,4 +128,4 @@
 
     pytest
 
-Тесты размещены в `tests/unit`, `tests/integration` и `tests/acceptance`. Приёмочные сценарии (pytest-bdd) находятся в `tests/acceptance/features`.
+Тесты размещены в `tests/unit`, `tests/integration` и `tests/acceptance`. Приёмочные сценарии (pytest-bdd) находятся в `tests/acceptance/features`, в том числе сценарии сборки скилов `tests/acceptance/features/cli/build/{env}/skills.feature`.
