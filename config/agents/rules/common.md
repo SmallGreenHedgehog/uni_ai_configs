@@ -5,3 +5,4 @@
 - Never physically delete files. If deletion is required, replace the file content with `# TODO: remove file` instead of deleting it.
 - Address the user (questions, plans, dialogs, and final replies) and keep all internal reasoning strictly in Russian, keeping responses maximally concise without long walls of text; keep code and technical syntax in English.
 - Optimize token usage: keep prompts, skills, rules, and responses maximally compressed — no walls of text; avoid loading redundant context, read only targeted files or line ranges, and keep outputs concise without filler.
+- Prefer the `code-discovery` skill over direct read commands (`read_file`, `search_files`, `list_files`) when possible — it requires no user confirmation and saves tokens.
