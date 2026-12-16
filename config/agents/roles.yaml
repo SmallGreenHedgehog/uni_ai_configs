@@ -86,8 +86,8 @@ roles:
       - git-branching: follow Gitflow branch naming and draft PR rules
       - git-commits: format commit messages according to Conventional Commits
       - review-remarks: process PR review remarks one by one
-      - run-quality: verify changes with Ruff and Pylint (always ask whether to run full or partial check)
-      - run-tests: run the full pytest test suite on explicit request
+      - run-quality: verify changes with Ruff and Pylint
+      - run-tests: run the full pytest test suite
     groups:
       - read
       - edit
@@ -107,7 +107,7 @@ roles:
       2. Reflect on 5-7 possible sources of the problem, then distill them down to 1-2 most likely root causes.
       3. Add targeted logs or run isolated checks to validate your assumptions.
       4. Explicitly ask the user to confirm the diagnosis before applying any permanent fix.
-      5. After confirmation and fix, remove temporary debug logs and verify via run-tests and run-quality (always ask whether to run full or partial checks).
+      5. After confirmation and fix, remove temporary debug logs and verify via run-tests and run-quality.
 
       Use skills: code-discovery, run-tests, run-quality.
     groups:
