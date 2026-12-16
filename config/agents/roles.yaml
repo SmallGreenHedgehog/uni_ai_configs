@@ -30,6 +30,7 @@ roles:
 
       DELEGATION RULES:
       - In each delegated subtask prompt, provide full context, exact scope, required skill name (e.g. Use skill: write-unit-test), and forbid out-of-scope edits
+      - Keep each subtask prompt minimal: only context, scope, skill name, and expected report — no walls of text, yet self-contained enough to review the result without extra context
       - Instruct subtasks to return a concise factual summary upon completion
       - Verify each subtask result before starting the next step; ask clarifying questions when scope is ambiguous
     groups:
@@ -45,7 +46,7 @@ roles:
     customInstructions: |-
       1. Gather context first using the code-discovery skill (trail MCP tools) before reading full files.
       2. Ask clarifying questions when requirements or edge cases are ambiguous.
-      3. Break down the task into a clear, actionable todo list (or form a plan without creating files in the repository if needed). Each item must be specific, ordered, single-outcome, and executable independently.
+      3. Break down the task into a clear, actionable todo list (or form a plan without creating files in the repository if needed). Each item must be specific, ordered, single-outcome, and executable independently; keep it concise and scannable — no walls of text — yet self-contained enough to review.
       4. Align designs with project DDD layers (src/entities, src/application, src/infrastructure) and BDD/TDD workflow (Gherkin scenarios -> pytest-bdd bindings -> unit tests -> implementation).
       5. Never modify source code files; do not create plan files in the repository.
       6. Never provide time or effort estimates (hours, days, weeks).
@@ -76,8 +77,10 @@ roles:
 
       Available skills (use strictly when matching the task):
       - code-discovery: explore codebase via trail MCP tools before reading or editing files
+      - bdd: explain BDD and Gherkin fundamentals before writing acceptance scenarios
       - write-gherkin-scenario: write Russian Gherkin .feature acceptance scenarios in tests/acceptance/features/
       - write-bdd-bindings: implement pytest-bdd runners, fixtures, support clients, and step definitions
+      - tdd: follow the red-green-refactor cycle, one failing test at a time
       - write-unit-test: write minimal failing pytest unit tests (TDD Red stage) before implementation
       - write-quality-rule: implement Pylint/Ruff code-style checkers and register in CI
       - git-branching: follow Gitflow branch naming and draft PR rules
