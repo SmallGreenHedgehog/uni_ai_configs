@@ -2,11 +2,12 @@ from pydantic import BaseModel, ConfigDict
 
 from application.contracts.repositories.configs import (
     IgnoreRepository,
+    MCPConfigRepository,
     RolesRepository,
     RulesRepository,
     SkillsRepository,
 )
-from entities import IgnoreEntry, Role, Rule, Skill
+from entities import IgnoreEntry, MCPConfig, Role, Rule, Skill
 
 
 class RepositorySet(BaseModel):
@@ -16,6 +17,7 @@ class RepositorySet(BaseModel):
     rules_repository: RulesRepository
     ignore_repository: IgnoreRepository
     skills_repository: SkillsRepository
+    mcp_config_repository: MCPConfigRepository
 
     def get_roles(self) -> list[Role]:
         roles = self.roles_repository.get_roles()
@@ -36,3 +38,7 @@ class RepositorySet(BaseModel):
     def get_skills(self) -> list[Skill]:
         skills = self.skills_repository.get_skills()
         return skills
+
+    def get_mcp_config(self) -> MCPConfig:
+        mcp_config = self.mcp_config_repository.get_mcp_config()
+        return mcp_config

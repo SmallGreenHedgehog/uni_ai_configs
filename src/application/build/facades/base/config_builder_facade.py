@@ -1,6 +1,7 @@
 from pathlib import Path
 
 from application.build.builders.base.ignore import IgnoreBuilder
+from application.build.builders.base.mcp import MCPBuilder
 from application.build.builders.base.roles import RoleBuilder
 from application.build.builders.base.rules import RulesBuilder
 from application.build.builders.base.skills import SkillsBuilder
@@ -13,6 +14,7 @@ class BaseConfigBuilderFacade:
     _rules_builder_class: type[RulesBuilder]
     _ignore_builder_class: type[IgnoreBuilder]
     _skills_builder_class: type[SkillsBuilder]
+    _mcp_builder_class: type[MCPBuilder]
     _success_message: str
 
     _required_attribute_names = (
@@ -20,6 +22,7 @@ class BaseConfigBuilderFacade:
         "_rules_builder_class",
         "_ignore_builder_class",
         "_skills_builder_class",
+        "_mcp_builder_class",
         "_success_message",
     )
 
@@ -49,6 +52,7 @@ class BaseConfigBuilderFacade:
         self.__rules_builder = self._rules_builder_class(root_dir)
         self.__ignore_builder = self._ignore_builder_class(root_dir)
         self.__skills_builder = self._skills_builder_class(root_dir)
+        self.__mcp_builder = self._mcp_builder_class(root_dir)
 
     def build(self) -> str:
         roles = self._repository_set.get_roles()
@@ -62,6 +66,9 @@ class BaseConfigBuilderFacade:
 
         skills = self._repository_set.get_skills()
         self.__skills_builder.build(skills)
+
+        mcp_config = self._repository_set.get_mcp_config()
+        self.__mcp_builder.build(mcp_config)
 
         message = self._success_message
         return message

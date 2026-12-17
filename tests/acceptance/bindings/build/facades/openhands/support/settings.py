@@ -25,6 +25,10 @@ class OpenHandsBuildSettings(AgentBuildSettings):
         skills_dir = workspace / ".agents" / "skills"
         return skills_dir
 
+    def mcp_file_path(self, workspace: Path) -> Path:
+        path = workspace / ".openhands" / "mcp.json"
+        return path
+
     def generated_rules_text(self, workspace: Path) -> str:
         text = (workspace / "AGENTS.md").read_text(encoding="utf-8")
         return text
