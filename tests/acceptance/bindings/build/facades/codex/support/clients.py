@@ -1,7 +1,16 @@
+import tomllib
+from pathlib import Path
+
 from tests.acceptance.bindings.common.support.clients.file import FileClient
 
 
 class CodexConfigFileClient(FileClient[list[dict]]):
+    def read_mcp_servers(self, path: Path) -> dict[str, dict]:
+        content = path.read_text(encoding="utf-8")
+        document = tomllib.loads(content)
+        servers = document.get("mcp_servers", {})
+        return servers
+
     def _load_content(self, content: str) -> list[dict]:
         agents = []
         current = None

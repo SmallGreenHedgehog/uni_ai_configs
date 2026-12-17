@@ -19,6 +19,11 @@ class ClaudeAgentBuildSettings(AgentBuildSettings):
     def remove_outputs(self, workspace: Path) -> None:
         shutil.rmtree(workspace / ".claude", ignore_errors=True)
         (workspace / ".claudeignore").unlink(missing_ok=True)
+        (workspace / ".mcp.json").unlink(missing_ok=True)
+
+    def mcp_file_path(self, workspace: Path) -> Path:
+        path = workspace / ".mcp.json"
+        return path
 
     def rules_dir(self, workspace: Path) -> Path:
         rules_dir = workspace / ".claude" / "rules"

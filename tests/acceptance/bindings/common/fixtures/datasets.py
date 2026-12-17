@@ -3,10 +3,12 @@ import pytest
 from entities import IgnoreEntry, Role, Rule
 from tests.acceptance.bindings.common.support.factories import (
     IgnoreFactory,
+    McpServerFactory,
     RoleFactory,
     RuleFactory,
     SkillFactory,
 )
+from tests.acceptance.bindings.common.support.mcp_source import McpServer
 from tests.acceptance.bindings.common.support.skills_source import Skill
 
 
@@ -39,3 +41,9 @@ def default_ignore_entries() -> list[IgnoreEntry]:
 def default_skills() -> list[Skill]:
     skills = SkillFactory.create_defaults()
     return skills
+
+
+@pytest.fixture
+def default_mcp_servers() -> list[McpServer]:
+    servers = McpServerFactory.create_defaults()
+    return servers

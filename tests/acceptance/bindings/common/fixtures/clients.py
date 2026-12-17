@@ -10,6 +10,7 @@ from tests.acceptance.bindings.common.support.clients import (
     InitClient,
     JsonFileClient,
     MarkdownFileClient,
+    McpFileClient,
     YamlFileClient,
 )
 from tests.acceptance.bindings.common.support.context import ScenarioState
@@ -48,6 +49,12 @@ def cline_skill_file_client() -> ClineSkillFileClient:
 @pytest.fixture
 def json_file_client() -> JsonFileClient:
     client = JsonFileClient()
+    return client
+
+
+@pytest.fixture
+def mcp_file_client() -> McpFileClient:
+    client = McpFileClient()
     return client
 
 

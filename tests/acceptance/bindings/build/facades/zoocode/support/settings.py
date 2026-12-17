@@ -33,6 +33,10 @@ class ZooCodeBuildSettings(AgentBuildSettings):
         rules_dir = workspace / ".roo" / f"rules-{slug}"
         return rules_dir
 
+    def mcp_file_path(self, workspace: Path) -> Path:
+        path = workspace / ".roo" / "mcp.json"
+        return path
+
     def generated_rules_text(self, workspace: Path) -> str:
         roo_dir = workspace / ".roo"
         texts: list[str] = []
