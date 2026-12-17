@@ -1,5 +1,6 @@
 from application.contracts.repositories.configs import (
     IgnoreRepository,
+    MCPConfigRepository,
     RolesRepository,
     RulesRepository,
     SkillsRepository,
@@ -13,6 +14,7 @@ from application.contracts.repositories.templates import (
 __all__ = [
     "IgnoreRepository",
     "IgnoreTemplateRepository",
+    "MCPConfigRepository",
     "RolesRepository",
     "RolesTemplateRepository",
     "RulesRepository",

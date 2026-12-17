@@ -1,4 +1,5 @@
 from infrastructure.repositories.configs import (
+    JsonMCPConfigRepository,
     MarkdownRulesRepository,
     MarkdownSkillsRepository,
     TextIgnoreRepository,
@@ -11,6 +12,7 @@ from infrastructure.repositories.templates import (
 )
 
 __all__ = [
+    "JsonMCPConfigRepository",
     "MarkdownRulesRepository",
     "MarkdownSkillsRepository",
     "PackageIgnoreTemplateRepository",
