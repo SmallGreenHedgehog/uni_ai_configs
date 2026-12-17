@@ -24,6 +24,10 @@ class ClineBuildSettings(AgentBuildSettings):
         rules_dir = workspace / ".cline" / "rules"
         return rules_dir
 
+    def mcp_file_path(self, workspace: Path) -> Path:
+        path = workspace / ".cline" / "mcp_settings.json"
+        return path
+
     def skills_dir(self, workspace: Path) -> Path:
         skills_dir = workspace / ".cline" / "skills"
         return skills_dir

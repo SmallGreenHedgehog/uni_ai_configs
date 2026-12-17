@@ -14,6 +14,8 @@ STEP_DEFINITIONS = [
     "tests.acceptance.bindings.build.builders.base.step_definitions.rules",
     "tests.acceptance.bindings.build.builders.base.step_definitions.ignore",
     "tests.acceptance.bindings.build.builders.base.step_definitions.skills",
+    "tests.acceptance.bindings.build.builders.base.step_definitions.mcp",
+    "tests.acceptance.bindings.build.builders.codex.step_definitions.mcp",
     "tests.acceptance.bindings.build.builders.zoocode.step_definitions.roles",
     "tests.acceptance.bindings.build.builders.zoocode.step_definitions.rules",
     "tests.acceptance.bindings.build.builders.claude_agent.step_definitions.roles",

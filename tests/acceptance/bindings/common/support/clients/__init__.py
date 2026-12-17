@@ -6,6 +6,7 @@ from tests.acceptance.bindings.common.support.clients.file import (
     MarkdownFileClient,
     YamlFileClient,
 )
+from tests.acceptance.bindings.common.support.clients.mcp import McpFileClient
 
 __all__ = [
     "BuildClient",
@@ -14,5 +15,6 @@ __all__ = [
     "IgnoreFileClient",
     "JsonFileClient",
     "MarkdownFileClient",
+    "McpFileClient",
     "YamlFileClient",
 ]
