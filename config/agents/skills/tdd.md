@@ -17,3 +17,5 @@ Rules:
 - Black-box only: test public methods and module-level functions through their public interface; never test _protected or __private members.
 - One test at a time, then implementation, then the next test.
 - Each test verifies one atomic behavior.
+- Never add a batch of failing tests or a batch of fixes at once.
+- Never generalize ahead of need (YAGNI): introduce generalization only when the next scenario or builder actually requires it.
