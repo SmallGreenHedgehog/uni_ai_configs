@@ -19,6 +19,9 @@ class NullMCPBuilder(MCPBuilder):
 
 
 class JsonMCPBuilder(MCPBuilder):
+    _optional_fields: tuple[str, ...] = ()
+    _field_renames: dict[str, str] = {}
+
     def build(self, mcp_config: MCPConfig) -> None:
         if mcp_config.servers:
             document = self._build_document(mcp_config)
@@ -32,8 +35,18 @@ class JsonMCPBuilder(MCPBuilder):
         document = {"mcpServers": servers}
         return document
 
-    @abstractmethod
-    def _build_record(self, server: MCPServer) -> MCPServerRecord: ...
+    def _build_record(self, server: MCPServer) -> MCPServerRecord:
+        record: MCPServerRecord = {"command": server.command}
+        provided_fields = server.model_dump(
+            exclude={"name", "command"},
+            exclude_unset=True,
+            exclude_none=True,
+        )
+        for source_field in self._optional_fields:
+            if source_field in provided_fields:
+                record_field = self._field_renames.get(source_field, source_field)
+                record[record_field] = provided_fields[source_field]
+        return record
 
     @abstractmethod
     def _mcp_file_path(self) -> Path: ...

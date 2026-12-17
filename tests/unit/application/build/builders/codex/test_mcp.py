@@ -53,6 +53,16 @@ def test_build_maps_codex_specific_fields(tmp_path: Path) -> None:
     assert section["startup_timeout_sec"] == 30
 
 
+def test_build_omits_fields_not_set_in_source(tmp_path: Path) -> None:
+    mcp_config = MCPConfig(servers=[MCPServer(name="docs", command="npx")])
+
+    CodexMCPBuilder(tmp_path).build(mcp_config)
+
+    path = tmp_path / ".codex" / "config.toml"
+    section = tomllib.loads(path.read_text(encoding="utf-8"))["mcp_servers"]["docs"]
+    assert section == {"command": "npx"}
+
+
 def write_existing_agents_config(path: Path) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     content = (

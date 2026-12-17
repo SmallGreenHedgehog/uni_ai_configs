@@ -20,13 +20,19 @@ class JsonMCPConfigRepository(MCPConfigRepository):
 
     @staticmethod
     def __build_server(name: str, entry: dict) -> MCPServer:
-        server = MCPServer(
-            name=name,
-            command=entry.get("command", ""),
-            args=list(entry.get("args", [])),
-            env=dict(entry.get("env", {})),
-            allowed_tools=list(entry.get("alwaysAllow", [])),
-            disabled=bool(entry.get("disabled", False)),
-            timeout=entry.get("timeout"),
-        )
+        values: dict[str, object] = {
+            "name": name,
+            "command": entry.get("command", ""),
+        }
+        optional_fields = {
+            "args": "args",
+            "env": "env",
+            "alwaysAllow": "allowed_tools",
+            "disabled": "disabled",
+            "timeout": "timeout",
+        }
+        for entry_key, field_name in optional_fields.items():
+            if entry.get(entry_key) is not None:
+                values[field_name] = entry[entry_key]
+        server = MCPServer(**values)
         return server

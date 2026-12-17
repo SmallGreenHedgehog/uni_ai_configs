@@ -33,3 +33,24 @@ def test_build_creates_roo_mcp_json_with_all_fields(tmp_path: Path) -> None:
     assert entry["alwaysAllow"] == ["search", "fetch_page"]
     assert entry["disabled"] is True
     assert entry["timeout"] == 30
+
+
+def test_build_omits_fields_not_set_in_source(tmp_path: Path) -> None:
+    mcp_config = MCPConfig(servers=[MCPServer(name="docs", command="npx")])
+
+    ZooCodeMCPBuilder(tmp_path).build(mcp_config)
+
+    path = tmp_path / ".roo" / "mcp.json"
+    entry = json.loads(path.read_text(encoding="utf-8"))["mcpServers"]["docs"]
+    assert entry == {"command": "npx"}
+
+
+def test_build_omits_null_timeout(tmp_path: Path) -> None:
+    mcp_config = MCPConfig(servers=[MCPServer(name="docs", command="npx", timeout=None)])
+
+    ZooCodeMCPBuilder(tmp_path).build(mcp_config)
+
+    path = tmp_path / ".roo" / "mcp.json"
+    entry = json.loads(path.read_text(encoding="utf-8"))["mcpServers"]["docs"]
+    assert "timeout" not in entry
+    assert None not in entry.values()

@@ -42,3 +42,18 @@ def test_get_mcp_config_returns_empty_config_when_file_missing(tmp_path: Path) -
     mcp_config = repository.get_mcp_config()
 
     assert mcp_config.servers == []
+
+
+def test_get_mcp_config_marks_only_source_fields_as_provided(tmp_path: Path) -> None:
+    write_mcp_json(tmp_path, {"docs": {"command": "npx"}})
+    repository = JsonMCPConfigRepository(tmp_path)
+
+    mcp_config = repository.get_mcp_config()
+
+    server = mcp_config.servers[0]
+    provided_fields = server.model_dump(
+        exclude={"name"},
+        exclude_unset=True,
+        exclude_none=True,
+    )
+    assert set(provided_fields) == {"command"}

@@ -7,6 +7,12 @@ from entities import MCPConfig, MCPServer
 
 
 class CodexMCPBuilder(MCPBuilder):
+    _optional_fields = ("args", "env", "allowed_tools", "timeout")
+    _field_renames = {
+        "allowed_tools": "enabled_tools",
+        "timeout": "startup_timeout_sec",
+    }
+
     def build(self, mcp_config: MCPConfig) -> None:
         if mcp_config.servers:
             path = self._root_dir / ".codex" / "config.toml"
@@ -33,10 +39,15 @@ class CodexMCPBuilder(MCPBuilder):
     def __build_server_table(server: MCPServer) -> tomlkit.items.Table:
         table = tomlkit.table()
         table["command"] = server.command
-        table["args"] = list(server.args)
-        table["env"] = dict(server.env)
-        table["enabled_tools"] = list(server.allowed_tools)
-        table["enabled"] = not server.disabled
-        if server.timeout is not None:
-            table["startup_timeout_sec"] = server.timeout
+        provided_fields = server.model_dump(
+            exclude={"name", "command"},
+            exclude_unset=True,
+            exclude_none=True,
+        )
+        for source_field in CodexMCPBuilder._optional_fields:
+            if source_field in provided_fields:
+                target_field = CodexMCPBuilder._field_renames.get(source_field, source_field)
+                table[target_field] = provided_fields[source_field]
+        if "disabled" in provided_fields:
+            table["enabled"] = not provided_fields["disabled"]
         return table

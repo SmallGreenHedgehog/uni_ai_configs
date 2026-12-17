@@ -41,6 +41,16 @@ def test_build_maps_cline_specific_fields(tmp_path: Path) -> None:
     assert entry["timeout"] == 30
 
 
+def test_build_omits_fields_not_set_in_source(tmp_path: Path) -> None:
+    mcp_config = MCPConfig(servers=[MCPServer(name="docs", command="npx")])
+
+    ClineMCPBuilder(tmp_path).build(mcp_config)
+
+    path = tmp_path / ".cline" / "mcp_settings.json"
+    entry = json.loads(path.read_text(encoding="utf-8"))["mcpServers"]["docs"]
+    assert entry == {"command": "npx"}
+
+
 def test_build_does_not_create_file_for_empty_servers(tmp_path: Path) -> None:
     ClineMCPBuilder(tmp_path).build(MCPConfig())
 

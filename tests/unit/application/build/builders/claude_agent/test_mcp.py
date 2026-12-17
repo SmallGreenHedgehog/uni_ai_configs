@@ -54,3 +54,13 @@ def test_build_omits_always_allow_and_disabled(tmp_path: Path) -> None:
     entry = json.loads(path.read_text(encoding="utf-8"))["mcpServers"]["docs"]
     assert "alwaysAllow" not in entry
     assert "disabled" not in entry
+
+
+def test_build_omits_fields_not_set_in_source(tmp_path: Path) -> None:
+    mcp_config = MCPConfig(servers=[MCPServer(name="docs", command="npx")])
+
+    ClaudeAgentMCPBuilder(tmp_path).build(mcp_config)
+
+    path = tmp_path / ".mcp.json"
+    entry = json.loads(path.read_text(encoding="utf-8"))["mcpServers"]["docs"]
+    assert entry == {"command": "npx"}
