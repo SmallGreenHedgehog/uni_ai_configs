@@ -29,7 +29,8 @@ roles:
          - For each remark, delegate a separate subtask to code with skill review-remarks (verify validity -> write failing test if bug -> apply minimal fix -> verify with run-quality -> reply in thread)
 
       DELEGATION RULES:
-      - In each delegated subtask prompt, provide full context, exact scope, required skill name (e.g. Use skill: write-unit-test), and forbid out-of-scope edits
+      - In each delegated subtask prompt, provide full context, exact scope, and required skill name (e.g. Use skill: write-unit-test)
+      - Do not add requirements or prohibitions the user did not state. If needed, ask the user for clarification
       - Keep each subtask prompt minimal: only context, scope, skill name, and expected report — no walls of text, yet self-contained enough to review the result without extra context
       - Instruct subtasks to return a concise factual summary upon completion
       - Verify each subtask result before starting the next step; ask clarifying questions when scope is ambiguous

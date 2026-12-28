@@ -9,6 +9,7 @@ description: Runs Ruff and Pylint checks locally via scripts/quality.sh or on sp
    - Full check (matching CI):
      `sh scripts/quality.sh`
    - Partial check (specific files):
-     `ruff check <paths> && pylint <paths>`
+     1. Run `ruff check <paths>`.
+     2. If Ruff passes, run `pylint <paths>` separately.
 
 Scope (matching `.github/workflows/quality.yml` and `scripts/quality.sh`): Ruff checks `src tests lint`; Pylint checks `src lint`. Exit code 0 means all checks passed.
