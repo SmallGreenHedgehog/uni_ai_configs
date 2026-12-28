@@ -1,6 +1,4 @@
 from collections.abc import Callable
-from contextlib import redirect_stderr
-from io import StringIO
 from pathlib import Path
 
 from pytest_bdd import given, parsers, then, when
@@ -86,8 +84,8 @@ def prepare_existing_outputs(
 
 
 @given(parsers.parse('только в тестах доступен формат "{name}" с другим текстом одного из общих правил'))
-def add_test_format(name: str, build_root: Path, yaml_file_client: YamlFileClient) -> None:
-    register_control_format(build_root, name, yaml_file_client)
+def add_test_format(name: str, control_registry_path: Path, yaml_file_client: YamlFileClient) -> None:
+    register_control_format(control_registry_path, name, yaml_file_client)
 
 
 @when(parsers.parse('сборка конфигурации {builder} запущена с UNI_SOURCE_FORMAT="{source_format}"'))
@@ -110,18 +108,9 @@ def build_with_source_format(
     scenario_state: ScenarioState,
 ) -> None:
     assert settings.builder == resolve_builder_name(builder)
-    stderr = StringIO()
-    with redirect_stderr(stderr):
-        try:
-            select_source_format(build_root, source_format)
-            scenario_state.command_output = build_client.run()
-        except SystemExit as error:
-            scenario_state.exit_code = error.code if isinstance(error.code, int) else int(error.code is not None)
-            if isinstance(error.code, str):
-                stderr.write(error.code)
-        else:
-            scenario_state.exit_code = 0
-    scenario_state.command_error = stderr.getvalue()
+    select_source_format(build_root, source_format)
+    result = build_client.run_with_status()
+    scenario_state.exit_code, scenario_state.command_output, scenario_state.command_error = result
 
 
 @then("код завершения сборки равен нулю")
@@ -157,7 +146,10 @@ def compare_files(first_build_root: Path, build_root: Path, scenario_state: Scen
 
 @then("код завершения сборки отличен от нуля")
 def check_failure(scenario_state: ScenarioState) -> None:
-    assert scenario_state.exit_code not in (None, 0), "Build accepted an unknown UNI_SOURCE_FORMAT"
+    assert scenario_state.exit_code not in (None, 0), (
+        f"Build accepted an unknown UNI_SOURCE_FORMAT: exit={scenario_state.exit_code}, "
+        f"stderr={scenario_state.command_error!r}"
+    )
 
 
 @then(

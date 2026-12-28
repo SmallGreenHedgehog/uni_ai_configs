@@ -23,12 +23,7 @@ def write_source_config(
 
 
 def read_build_files(root: Path) -> dict[str, bytes]:
-    inputs = {root / "source_formats.yaml", root / "source_formats.yaml.template"}
-    files = {
-        path.relative_to(root).as_posix(): path.read_bytes()
-        for path in root.rglob("*")
-        if path.is_file() and path not in inputs
-    }
+    files = {path.relative_to(root).as_posix(): path.read_bytes() for path in root.rglob("*") if path.is_file()}
     return files
 
 

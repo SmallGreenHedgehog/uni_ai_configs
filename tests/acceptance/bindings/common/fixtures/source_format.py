@@ -1,7 +1,7 @@
 import os
 from collections.abc import Callable
+from importlib.util import find_spec
 from pathlib import Path
-from shutil import copytree
 
 import pytest
 
@@ -49,19 +49,31 @@ def source_format_registry() -> dict[str, dict[str, str]]:
 
 
 @pytest.fixture
-def build_root(
-    workspace: Path, source_format_registry: dict[str, dict[str, str]], yaml_file_client: YamlFileClient
+def control_registry_path(
+    workspace: Path,
+    source_format_registry: dict[str, dict[str, str]],
+    yaml_file_client: YamlFileClient,
+    monkeypatch: pytest.MonkeyPatch,
 ) -> Path:
+    path = workspace / "resources" / "source_formats.yaml"
+    yaml_file_client.write(path, source_format_registry)
+    module = "infrastructure.repositories.source_formats"
+    if find_spec(module) is not None:
+        monkeypatch.setattr(f"{module}.SOURCE_FORMATS_PATH", path)
+    return path
+
+
+@pytest.fixture
+def build_root(workspace: Path) -> Path:
     root = workspace / "build"
-    yaml_file_client.write(root / "source_formats.yaml.template", source_format_registry)
-    yaml_file_client.write(root / "source_formats.yaml", source_format_registry)
+    root.mkdir()
     return root
 
 
 @pytest.fixture
-def first_build_root(workspace: Path, build_root: Path) -> Path:
+def first_build_root(workspace: Path) -> Path:
     root = workspace / "first-build"
-    copytree(build_root, root)
+    root.mkdir()
     return root
 
 

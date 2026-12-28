@@ -14,8 +14,7 @@ class ControlRulesRepository(MarkdownRulesRepository):
         return rules
 
 
-def register_control_format(root: Path, name: str, yaml_file_client: YamlFileClient) -> None:
-    path = root / "source_formats.yaml"
+def register_control_format(path: Path, name: str, yaml_file_client: YamlFileClient) -> None:
     registry = yaml_file_client.read(path)
     assert name not in registry
     registry[name] = {
