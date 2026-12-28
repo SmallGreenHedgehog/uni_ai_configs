@@ -2,11 +2,13 @@ FIXTURES = [
     "tests.acceptance.bindings.common.fixtures.clients",
     "tests.acceptance.bindings.common.fixtures.context",
     "tests.acceptance.bindings.common.fixtures.datasets",
+    "tests.acceptance.bindings.common.fixtures.source_format",
     "tests.acceptance.bindings.common.fixtures.workspace",
 ]
 
 STEP_DEFINITIONS = [
     "tests.acceptance.bindings.build.step_definitions.common",
+    "tests.acceptance.bindings.build.step_definitions.source_format",
     "tests.acceptance.bindings.init.step_definitions.init_creation",
     "tests.acceptance.bindings.init.step_definitions.init_idempotency",
     "tests.acceptance.bindings.build.facades.base.step_definitions.common",

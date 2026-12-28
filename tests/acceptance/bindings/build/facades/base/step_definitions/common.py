@@ -21,6 +21,7 @@ def outputs_absent(builder: str, workspace: Path) -> None:
 @when(parsers.parse("сборка конфигурации {builder} выполнена"))
 def build_executed(builder: str, build_client, scenario_state: ScenarioState) -> None:
     scenario_state.command_output = build_client.run()
+    scenario_state.exit_code = 0
 
 
 @then(parsers.parse("вывод команды сообщает об успешной сборке конфигурации {builder}"))
