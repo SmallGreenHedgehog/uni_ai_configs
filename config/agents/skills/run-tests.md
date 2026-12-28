@@ -3,7 +3,7 @@ name: run-tests
 description: Runs the full pytest test suite locally
 ---
  
-1. Activate the project virtual environment if not already active:
-   `. .venv/bin/activate`
-2. Run from the repo root:
-   `pytest`
+From the repo root, activate the project virtual environment and run pytest in the same shell invocation:
+`. .venv/bin/activate && pytest`
+
+For a targeted run, append the requested test paths or selectors to the same command.
